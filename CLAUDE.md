@@ -71,7 +71,8 @@ Use the English name in code and the BM term in player-facing text.
 - `Assets/Scenes/Catch.unity` is **generated** by **Pukat Scam → Build Catch Scene** (`Assets/Scripts/Editor/CatchSceneBuilder.cs`). Running it again rebuilds the scene from scratch, so change the builder rather than hand-editing the scene, until we decide to stop generating it. It is build-settings scene 0.
 - Rules live in `DayState` (plain C#, no Unity UI). `CatchGameController` runs the flow: show card → tide timer → verdict → feedback → next / Hari Selesai.
 - Views live in `Assets/Scripts/UI`, under the `PukatScam.Views` namespace. Placeholder colours are in `Palette.cs`.
-- The **periksa** (Mod Kanta) button is shown but disabled until Mod Kanta is built.
+- **Mod Kanta** (`LensPanel`): **periksa** spends one of 2 charges per Hari (`DayState.TryUseLens`), stops the tide and shows the message with each flag underlined in red plus a numbered marker, and the "Tanda bahaya" list. At 0 charges periksa is dimmed and disabled. After an Alamak! on a scam, the same panel opens for free with SETERUSNYA.
+  - `RedFlagLocator` finds flags (sender → body → link) for both the game and the Create Sample Day 1 check. `FlagMarkup` wraps message text in `<noparse>` and uses only `<u>` and `<space>` tags. No `<link>` tags.
 - Pausing hides the card, so a message can't be read while the tide is stopped.
 
 ## Folder layout

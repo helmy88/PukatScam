@@ -27,6 +27,11 @@ namespace PukatScam.EditorTools
         [MenuItem("Pukat Scam/Build Catch Scene")]
         public static void Build()
         {
+            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            {
+                Debug.LogWarning("Pukat Scam: exit Play mode before building the Catch scene.");
+                return;
+            }
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
 
             if (!System.IO.File.Exists(DeckPath))
@@ -54,6 +59,7 @@ namespace PukatScam.EditorTools
             BuildTideBar(safe, hud);
             var (card, cardView, feedback) = BuildCardArea(safe);
             var (lepas, periksa, simpan) = BuildButtonRow(safe);
+            var lensPanel = BuildLensPanel(canvas.transform);
             var (pausePanel, resume) = BuildPausePanel(canvas.transform);
             var dayEnd = BuildDayEndPanel(canvas.transform);
 
@@ -64,6 +70,7 @@ namespace PukatScam.EditorTools
             Set(controller, "hud", hud);
             Set(controller, "feedback", feedback);
             Set(controller, "cardArea", card.transform.parent.GetComponent<CanvasGroup>());
+            Set(controller, "lensPanel", lensPanel);
             Set(controller, "dayEndPanel", dayEnd);
             Set(controller, "lepasButton", lepas);
             Set(controller, "simpanButton", simpan);
@@ -375,6 +382,130 @@ namespace PukatScam.EditorTools
         }
 
         // ---------- Overlays ----------
+
+        private static LensPanel BuildLensPanel(Transform canvas)
+        {
+            var overlay = Node("LensPanel", canvas);
+            Stretch(overlay);
+            Img(overlay, Palette.SeaDark, null).raycastTarget = true; // opaque: hides and blocks the game behind
+
+            var frame = Node("Frame", overlay);
+            Stretch(frame);
+            frame.gameObject.AddComponent<UnityEngine.UI.SafeArea>();
+
+            var title = Text(frame, "Title", "Mod Kanta", 76, Palette.Paper, FontStyles.Bold, TextAlignmentOptions.Center);
+            Place(title.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(0, 100));
+            var subtitle = Text(frame, "Subtitle", "Kanta tinggal: 1", 40, Palette.Sand, FontStyles.Normal, TextAlignmentOptions.Center);
+            Place(subtitle.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -165), new Vector2(-80, 56));
+
+            // Message card with the flags underlined.
+            var card = Node("MessageCard", frame);
+            Place(card, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(960, 760));
+            Rounded(Img(card, Palette.Paper, _rounded), 0.12f);
+
+            var content = Node("Content", card);
+            Stretch(content, 50, 50, 50, 50);
+
+            var sender = Text(content, "SenderText", "Pengirim", 40, Palette.Ink, FontStyles.Bold, TextAlignmentOptions.Left);
+            Place(sender.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), Vector2.zero, new Vector2(-70, 56));
+            sender.textWrappingMode = TextWrappingModes.NoWrap;
+            sender.enableAutoSizing = true;
+            sender.fontSizeMin = 24;
+            sender.fontSizeMax = 40;
+            sender.overflowMode = TextOverflowModes.Overflow;
+
+            var meta = Text(content, "MetaText", "SMS  ·  9:12 pg", 30, Palette.InkSoft, FontStyles.Normal, TextAlignmentOptions.Left);
+            Place(meta.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(0, -62), new Vector2(0, 42));
+
+            var divider = Node("Divider", content);
+            Place(divider, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -124), new Vector2(0, 4));
+            Img(divider, Palette.Sand, null);
+
+            var message = Node("Message", content);
+            Stretch(message, 0, 0, 0, 156);
+
+            // Right inset leaves room for a marker at the end of a line.
+            var body = Text(message, "BodyText", "Isi mesej", 48, Palette.Ink, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+            Stretch(body.rectTransform, 0, 90, 50, 0);
+            body.lineSpacing = 14;
+            body.enableAutoSizing = true;
+            body.fontSizeMin = 34;
+            body.fontSizeMax = 48;
+
+            var link = Text(message, "LinkText", "http://contoh.example", 40, Palette.Sea, FontStyles.Normal, TextAlignmentOptions.TopLeft);
+            Place(link.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), Vector2.zero, new Vector2(-50, 56));
+            link.textWrappingMode = TextWrappingModes.NoWrap;
+            link.enableAutoSizing = true;
+            link.fontSizeMin = 26;
+            link.fontSizeMax = 40;
+
+            var markers = new RectTransform[ScamMessage.MaxRedFlags];
+            for (int i = 0; i < markers.Length; i++)
+            {
+                markers[i] = NumberCircle(card, $"Marker{i + 1}", i + 1, 48, 30);
+                markers[i].gameObject.SetActive(false);
+            }
+
+            // "Tanda bahaya" list.
+            var flags = Node("FlagsCard", frame);
+            Place(flags, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -1040), new Vector2(960, 640));
+            Rounded(Img(flags, Palette.Sand, _rounded), 0.12f);
+
+            var flagsTitle = Text(flags, "Title", "Tanda bahaya", 46, Palette.Ink, FontStyles.Bold, TextAlignmentOptions.Left);
+            Place(flagsTitle.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(50, -36), new Vector2(-100, 64));
+
+            var rows = new GameObject[ScamMessage.MaxRedFlags];
+            var rowTexts = new TextMeshProUGUI[ScamMessage.MaxRedFlags];
+            for (int i = 0; i < rows.Length; i++)
+            {
+                var row = Node($"Flag{i + 1}", flags);
+                Place(row, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -120 - i * 165), new Vector2(-100, 150));
+                var circle = NumberCircle(row, "Number", i + 1, 64, 38);
+                Place(circle, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, 0.5f), Vector2.zero, new Vector2(64, 64));
+                var text = Text(row, "Text", "Penjelasan", 38, Palette.Ink, FontStyles.Normal, TextAlignmentOptions.MidlineLeft);
+                Stretch(text.rectTransform, 92, 0, 0, 0);
+                text.enableAutoSizing = true;
+                text.fontSizeMin = 28;
+                text.fontSizeMax = 38;
+                rows[i] = row.gameObject;
+                rowTexts[i] = text;
+            }
+
+            var none = Text(flags, "NoFlagsText", "Tiada tanda bahaya ditemui.", 42, Palette.Sea, FontStyles.Bold, TextAlignmentOptions.Center);
+            Stretch(none.rectTransform, 50, 50, 50, 110);
+
+            var close = MakeButton(frame, "CloseButton", "FAHAM, TUTUP", Palette.Sand, Palette.Ink, 50);
+            Place(close.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 70), new Vector2(640, 150));
+
+            var view = overlay.gameObject.AddComponent<LensPanel>();
+            Set(view, "subtitleText", subtitle);
+            Set(view, "senderText", sender);
+            Set(view, "metaText", meta);
+            Set(view, "bodyText", body);
+            Set(view, "linkText", link);
+            SetArray(view, "markers", markers);
+            SetArray(view, "flagRows", rows);
+            SetArray(view, "flagRowTexts", rowTexts);
+            Set(view, "noFlagsText", none);
+            Set(view, "closeButton", close);
+            Set(view, "closeButtonLabel", close.GetComponentInChildren<TextMeshProUGUI>());
+            overlay.gameObject.SetActive(false);
+            return view;
+        }
+
+        /// <summary>A red circle with a white number: Mod Kanta marker and list bullet.</summary>
+        private static RectTransform NumberCircle(Transform parent, string name, int number, float size, float fontSize)
+        {
+            var rt = Node(name, parent);
+            Place(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size));
+            Img(rt, Palette.Red, _circle);
+            var label = Text(rt, "Number", number.ToString(), fontSize, Palette.Paper, FontStyles.Bold, TextAlignmentOptions.Center);
+            Stretch(label.rectTransform, size * 0.15f, size * 0.15f, size * 0.15f, size * 0.15f);
+            label.enableAutoSizing = true; // markers are resized to the text they sit in
+            label.fontSizeMin = 12;
+            label.fontSizeMax = fontSize;
+            return rt;
+        }
 
         private static (GameObject, UnityEngine.UI.Button) BuildPausePanel(Transform canvas)
         {

@@ -109,18 +109,12 @@ namespace PukatScam.EditorTools
 
         private static void WarnOnMissingHighlights(ScamMessage msg)
         {
-            foreach (var flag in msg.redFlags)
+            foreach (var match in RedFlagLocator.Locate(msg))
             {
-                bool found = Contains(msg.sender, flag.highlightText)
-                          || Contains(msg.body, flag.highlightText)
-                          || Contains(msg.link, flag.highlightText);
-                if (!found)
-                    Debug.LogWarning($"{msg.name}: red flag text \"{flag.highlightText}\" not found in sender, body or link.", msg);
+                if (!match.Found)
+                    Debug.LogWarning($"{msg.name}: red flag text \"{match.Flag.highlightText}\" not found in sender, body or link.", msg);
             }
         }
-
-        private static bool Contains(string source, string value) =>
-            !string.IsNullOrEmpty(source) && source.Contains(value);
 
         private static T LoadOrCreate<T>(string path) where T : ScriptableObject
         {

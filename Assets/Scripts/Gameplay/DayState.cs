@@ -39,6 +39,7 @@ namespace PukatScam.Gameplay
     {
         public const int StartingBait = 3;
         public const int PointsPerCorrect = 10;
+        public const int LensUsesPerDay = 2;
 
         private readonly IReadOnlyList<ScamMessage> _messages;
 
@@ -47,6 +48,8 @@ namespace PukatScam.Gameplay
         public int Score { get; private set; }
         public int CorrectCount { get; private set; }
         public int AnsweredCount { get; private set; }
+        /// <summary>Mod Kanta charges left this Hari.</summary>
+        public int LensUsesLeft { get; private set; } = LensUsesPerDay;
 
         public int TotalCatches => _messages.Count;
         /// <summary>1-based number of the catch being shown.</summary>
@@ -69,6 +72,14 @@ namespace PukatScam.Gameplay
             bool wasScam = Current.isScam;
             bool correct = (verdict == Verdict.Scam) == wasScam;
             return Resolve(correct, timedOut: false, wasScam);
+        }
+
+        /// <summary>Spends one Mod Kanta charge on the current catch. False if none are left.</summary>
+        public bool TryUseLens()
+        {
+            if (IsOver || LensUsesLeft <= 0) return false;
+            LensUsesLeft--;
+            return true;
         }
 
         /// <summary>The tide ran out before the player answered: counts as wrong.</summary>

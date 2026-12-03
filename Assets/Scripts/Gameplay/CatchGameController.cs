@@ -9,14 +9,21 @@ namespace PukatScam.Gameplay
 {
     /// <summary>
     /// Runs one Hari in the Catch scene: shows each message, runs the Air surut timer,
-    /// takes swipes or button presses, scores answers and shows the Hari Selesai panel.
+    /// takes swipes or button presses, scores answers, opens Mod Kanta, reviews missed scams
+    /// and shows the Hari Selesai panel.
     /// </summary>
     public class CatchGameController : MonoBehaviour
     {
         public enum Phase
         {
+            /// <summary>Card is live and the tide is running.</summary>
             Answering,
+            /// <summary>Mod Kanta is open; the tide is stopped.</summary>
+            Lens,
+            /// <summary>Tepat!/Alamak! banner is showing.</summary>
             Feedback,
+            /// <summary>Red flags of a missed scam are shown; waits for SETERUSNYA.</summary>
+            Review,
             DayOver
         }
 
@@ -34,6 +41,7 @@ namespace PukatScam.Gameplay
         [SerializeField] private FeedbackBanner feedback;
         [Tooltip("Hidden while paused, so the message can't be read with the tide stopped.")]
         [SerializeField] private CanvasGroup cardArea;
+        [SerializeField] private LensPanel lensPanel;
         [SerializeField] private DayEndPanel dayEndPanel;
 
         [Header("Buttons")]
@@ -47,6 +55,7 @@ namespace PukatScam.Gameplay
         [Header("Sound hooks (optional)")]
         [SerializeField] private UnityEvent onCorrect = new UnityEvent();
         [SerializeField] private UnityEvent onWrong = new UnityEvent();
+        [SerializeField] private UnityEvent onLensOpened = new UnityEvent();
         [SerializeField] private UnityEvent onDayOver = new UnityEvent();
 
         public DayState State { get; private set; }
@@ -54,20 +63,22 @@ namespace PukatScam.Gameplay
         public float TideLeft { get; private set; }
         public bool IsPaused { get; private set; }
 
+        private CanvasGroup _periksaGroup;
+
         private void Awake()
         {
             if (card != null) card.Swiped += OnSwiped;
+            if (lensPanel != null) lensPanel.Closed += OnLensClosed;
             if (lepasButton != null) lepasButton.onClick.AddListener(() => Choose(Verdict.Scam));
             if (simpanButton != null) simpanButton.onClick.AddListener(() => Choose(Verdict.Genuine));
+            if (periksaButton != null)
+            {
+                periksaButton.onClick.AddListener(OpenLens);
+                periksaButton.TryGetComponent(out _periksaGroup);
+            }
             if (pauseButton != null) pauseButton.onClick.AddListener(() => SetPaused(true));
             if (resumeButton != null) resumeButton.onClick.AddListener(() => SetPaused(false));
             if (dayEndPanel != null && dayEndPanel.ReplayButton != null) dayEndPanel.ReplayButton.onClick.AddListener(Restart);
-            // Mod Kanta is not built yet; the button is shown but disabled and dimmed.
-            if (periksaButton != null)
-            {
-                periksaButton.interactable = false;
-                if (periksaButton.TryGetComponent<CanvasGroup>(out var group)) group.alpha = 0.45f;
-            }
         }
 
         private void Start()
@@ -81,6 +92,7 @@ namespace PukatScam.Gameplay
 
             State = new DayState(deck.messages);
             if (pausePanel != null) pausePanel.SetActive(false);
+            if (lensPanel != null) lensPanel.Hide();
             if (dayEndPanel != null) dayEndPanel.Hide();
             if (feedback != null) feedback.Hide();
             if (hud != null)
@@ -94,6 +106,7 @@ namespace PukatScam.Gameplay
         private void OnDestroy()
         {
             if (card != null) card.Swiped -= OnSwiped;
+            if (lensPanel != null) lensPanel.Closed -= OnLensClosed;
             Time.timeScale = 1f;
         }
 
@@ -107,7 +120,8 @@ namespace PukatScam.Gameplay
             if (TideLeft <= 0f)
             {
                 if (card != null) card.SinkAway();
-                Resolve(State.TimeOut());
+                var message = State.Current;
+                Resolve(State.TimeOut(), message);
             }
         }
 
@@ -117,6 +131,18 @@ namespace PukatScam.Gameplay
             if (CurrentPhase != Phase.Answering || IsPaused) return;
             if (card != null && card.Interactable) card.FlyOut(verdict); // scores in OnSwiped
             else OnSwiped(verdict);
+        }
+
+        /// <summary>periksa: spend a Kanta charge, stop the tide and show the red flags.</summary>
+        public void OpenLens()
+        {
+            if (CurrentPhase != Phase.Answering || IsPaused || lensPanel == null) return;
+            if (!State.TryUseLens()) return;
+
+            CurrentPhase = Phase.Lens;
+            SetAnswerInput(false);
+            lensPanel.ShowLens(State.Current, State.LensUsesLeft);
+            onLensOpened.Invoke();
         }
 
         public void SetPaused(bool paused)
@@ -137,24 +163,52 @@ namespace PukatScam.Gameplay
         private void OnSwiped(Verdict verdict)
         {
             if (CurrentPhase != Phase.Answering) return;
-            Resolve(State.Answer(verdict));
+            var message = State.Current;
+            Resolve(State.Answer(verdict), message);
         }
 
-        private void Resolve(AnswerResult result)
+        private void OnLensClosed()
+        {
+            switch (CurrentPhase)
+            {
+                case Phase.Lens:
+                    // Back to the same catch; the tide carries on from where it stopped.
+                    CurrentPhase = Phase.Answering;
+                    SetAnswerInput(true);
+                    break;
+                case Phase.Review:
+                    Advance();
+                    break;
+            }
+        }
+
+        private void Resolve(AnswerResult result, ScamMessage answered)
         {
             CurrentPhase = Phase.Feedback;
-            SetButtons(false);
+            SetAnswerInput(false);
             if (hud != null) hud.SetBait(State.Bait);
             if (feedback != null) feedback.Show(result);
             (result.IsCorrect ? onCorrect : onWrong).Invoke();
-            StartCoroutine(NextAfterFeedback());
+            StartCoroutine(NextAfterFeedback(result, answered));
         }
 
-        private IEnumerator NextAfterFeedback()
+        private IEnumerator NextAfterFeedback(AnswerResult result, ScamMessage answered)
         {
             yield return new WaitForSeconds(feedbackSeconds);
             if (feedback != null) feedback.Hide();
 
+            // A missed scam: show its red flags for free before moving on.
+            if (!result.IsCorrect && result.WasScam && lensPanel != null)
+            {
+                CurrentPhase = Phase.Review;
+                lensPanel.ShowReview(answered);
+                yield break;
+            }
+            Advance();
+        }
+
+        private void Advance()
+        {
             if (State.IsOver) EndDay();
             else ShowCurrent();
         }
@@ -165,36 +219,39 @@ namespace PukatScam.Gameplay
             TideLeft = tideSeconds;
 
             if (cardView != null) cardView.Show(State.Current);
-            if (card != null)
-            {
-                card.ResetToRest();
-                card.Interactable = true;
-            }
+            if (card != null) card.ResetToRest();
             if (hud != null)
             {
                 hud.SetCounter(State.CatchNumber, State.TotalCatches);
                 hud.SetTide(TideLeft, tideSeconds);
             }
-            SetButtons(true);
+            SetAnswerInput(true);
         }
 
         private void EndDay()
         {
             CurrentPhase = Phase.DayOver;
-            SetButtons(false);
-            if (card != null)
-            {
-                card.Interactable = false;
-                card.gameObject.SetActive(false);
-            }
+            SetAnswerInput(false);
+            if (card != null) card.gameObject.SetActive(false);
             if (dayEndPanel != null) dayEndPanel.Show(State);
             onDayOver.Invoke();
         }
 
-        private void SetButtons(bool on)
+        /// <summary>Enables swiping and the three bottom buttons together.</summary>
+        private void SetAnswerInput(bool on)
         {
+            if (card != null) card.Interactable = on;
             if (lepasButton != null) lepasButton.interactable = on;
             if (simpanButton != null) simpanButton.interactable = on;
+            RefreshPeriksa(on);
+        }
+
+        /// <summary>periksa works only while answering with charges left; at 0 charges it is dimmed.</summary>
+        private void RefreshPeriksa(bool answering)
+        {
+            bool hasCharges = State != null && State.LensUsesLeft > 0;
+            if (periksaButton != null) periksaButton.interactable = answering && hasCharges;
+            if (_periksaGroup != null) _periksaGroup.alpha = hasCharges ? 1f : 0.45f;
         }
     }
 }
