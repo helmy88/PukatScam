@@ -1,0 +1,21 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b7519e200be2f64781980104a799da7, type: 3}
+  m_Name: 08_Akademik_Genuine
+  m_EditorClassIdentifier: Assembly-CSharp::PukatScam.Data.ScamMessage
+  channel: 2
+  sender: Pejabat Akademik USAS <akademik@usas.edu.my>
+  timeText: 3:40 ptg
+  body: 'Peringatan: Pendaftaran kursus Semester 2 dibuka sehingga 15 Januari melalui portal pelajar.'
+  link: 
+  isScam: 0
+  redFlags: []

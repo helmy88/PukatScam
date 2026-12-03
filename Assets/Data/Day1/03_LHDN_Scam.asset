@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b7519e200be2f64781980104a799da7, type: 3}
+  m_Name: 03_LHDN_Scam
+  m_EditorClassIdentifier: Assembly-CSharp::PukatScam.Data.ScamMessage
+  channel: 2
+  sender: LHDN Bayaran Balik <refund@lhdn-gov.top>
+  timeText: 11:20 pg
+  body: Anda layak menerima bayaran balik cukai RM842.60. Sahkan butiran bank anda sebelum 5 petang ini.
+  link: http://lhdn-gov.top/refund
+  isScam: 1
+  redFlags:
+  - highlightText: lhdn-gov.top
+    explanation: Domain kerajaan berakhir dengan .gov.my.
+  - highlightText: Sahkan butiran bank
+    explanation: Agensi tak minta butiran bank melalui pautan.
+  - highlightText: sebelum 5 petang ini
+    explanation: Tarikh akhir palsu untuk buat kau panik.

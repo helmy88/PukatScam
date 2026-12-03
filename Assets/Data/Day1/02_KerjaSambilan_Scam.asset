@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b7519e200be2f64781980104a799da7, type: 3}
+  m_Name: 02_KerjaSambilan_Scam
+  m_EditorClassIdentifier: Assembly-CSharp::PukatScam.Data.ScamMessage
+  channel: 1
+  sender: HR Shopee (Kerja Sambilan)
+  timeText: 10:05 pg
+  body: Tahniah! Anda terpilih untuk kerja sambilan. Hanya LIKE video dan dapat RM50-RM300 sehari. Deposit RM30 untuk aktifkan akaun.
+  link: 
+  isScam: 1
+  redFlags:
+  - highlightText: terpilih
+    explanation: Kau tak pernah memohon.
+  - highlightText: RM50-RM300 sehari
+    explanation: Terlalu senang untuk jadi betul.
+  - highlightText: Deposit RM30
+    explanation: Kerja sebenar tak minta kau bayar dulu.

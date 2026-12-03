@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b7519e200be2f64781980104a799da7, type: 3}
+  m_Name: 06_PDRM_Scam
+  m_EditorClassIdentifier: Assembly-CSharp::PukatScam.Data.ScamMessage
+  channel: 0
+  sender: Pegawai PDRM Bukit Aman (+60 3-0000 1029)
+  timeText: 2:15 ptg
+  body: Akaun bank anda dikaitkan dengan kes pengubahan wang haram. Jangan beritahu sesiapa. Hubungi pegawai kami segera.
+  link: 
+  isScam: 1
+  redFlags:
+  - highlightText: Jangan beritahu sesiapa
+    explanation: Polis sebenar tak suruh kau rahsiakan.
+  - highlightText: pengubahan wang haram
+    explanation: Ugutan untuk menakutkan.
+  - highlightText: Hubungi pegawai kami segera
+    explanation: "Desakan \u2013 semak sendiri dengan balai polis."

@@ -1,0 +1,27 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!114 &11400000
+MonoBehaviour:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_GameObject: {fileID: 0}
+  m_Enabled: 1
+  m_EditorHideFlags: 0
+  m_Script: {fileID: 11500000, guid: 4b7519e200be2f64781980104a799da7, type: 3}
+  m_Name: 09_TNG_Scam
+  m_EditorClassIdentifier: Assembly-CSharp::PukatScam.Data.ScamMessage
+  channel: 0
+  sender: TNG eWallet
+  timeText: 4:18 ptg
+  body: 'Akaun TNG anda akan DIBEKUKAN. Log masuk untuk sahkan identiti:'
+  link: http://tng-ewallet.verify-my.xyz
+  isScam: 1
+  redFlags:
+  - highlightText: DIBEKUKAN
+    explanation: Huruf besar untuk takutkan kau.
+  - highlightText: Log masuk untuk sahkan
+    explanation: Jangan log masuk melalui pautan SMS.
+  - highlightText: verify-my.xyz
+    explanation: Bukan domain rasmi Touch 'n Go.

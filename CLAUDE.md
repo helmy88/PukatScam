@@ -53,7 +53,18 @@ Use the English name in code and the BM term in player-facing text.
 - **All player-facing text is in Bahasa Malaysia**: UI labels, message content, red-flag explanations, tutorials. Use natural Malaysian phrasing that suits university students.
 - **Code, identifiers and comments are in English.**
 - Keep message content (the catches, their verdicts and their red flags) as data in `Assets/Data`, not hard-coded in scripts.
-- Example scam messages must be clearly fictional. Don't use real phone numbers, real URLs that resolve, or real people. Use plausible look-alikes of brands, banks and agencies only for teaching, and never reproduce a real organisation's logo.
+- **Links are always plain text.** A link in a message, or anywhere else in the game, must never be tappable, clickable or openable: no `Application.OpenURL`, no TMP `<link>` tags that do anything, no hyperlink handlers. Show it as text, with the same styling as the rest of the message.
+- Example scam messages must be clearly fictional:
+  - **Phone numbers** must be obviously fake, with `0000` in the middle (e.g. `+60 11-0000 4471`).
+  - **Look-alike domains** (e.g. `lhdn-gov.top`) are allowed because spotting them is the teaching point. They are safe only because links are never openable.
+  - Don't use real people, and never reproduce a real organisation's logo.
+
+## Message data
+
+- `ScamMessage` (ScriptableObject, `Assets/Scripts/Data`) has these fields: channel (SMS / WhatsApp / Emel), sender, timeText, body, optional link, isScam, and up to 3 `RedFlag`s.
+- A `RedFlag` is the exact text to underline (`highlightText`) plus a BM explanation. The highlight is searched in the sender, then the body, then the link.
+- `DayDeck` is the list of messages for one Hari.
+- The menu item **Pukat Scam → Create Sample Day 1** builds `Assets/Data/Day1` from `Assets/Scripts/Editor/SampleDayCreator.cs`. Running it again overwrites those assets in place.
 
 ## Folder layout
 
