@@ -66,6 +66,14 @@ Use the English name in code and the BM term in player-facing text.
 - `DayDeck` is the list of messages for one Hari.
 - The menu item **Pukat Scam → Create Sample Day 1** builds `Assets/Data/Day1` from `Assets/Scripts/Editor/SampleDayCreator.cs`. Running it again overwrites those assets in place.
 
+## Catch scene (core gameplay)
+
+- `Assets/Scenes/Catch.unity` is **generated** by **Pukat Scam → Build Catch Scene** (`Assets/Scripts/Editor/CatchSceneBuilder.cs`). Running it again rebuilds the scene from scratch, so change the builder rather than hand-editing the scene, until we decide to stop generating it. It is build-settings scene 0.
+- Rules live in `DayState` (plain C#, no Unity UI). `CatchGameController` runs the flow: show card → tide timer → verdict → feedback → next / Hari Selesai.
+- Views live in `Assets/Scripts/UI`, under the `PukatScam.Views` namespace. Placeholder colours are in `Palette.cs`.
+- The **periksa** (Mod Kanta) button is shown but disabled until Mod Kanta is built.
+- Pausing hides the card, so a message can't be read while the tide is stopped.
+
 ## Folder layout
 
 ```
