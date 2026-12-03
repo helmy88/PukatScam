@@ -28,9 +28,9 @@ namespace PukatScam.Gameplay
         }
 
         [Header("Day")]
-        [SerializeField] private DayDeck deck;
-        [SerializeField] private int dayNumber = 1;
-        [SerializeField] private string locationName = "Kuala Sepetang";
+        [SerializeField] private DayCatalog catalog;
+        [Tooltip("Played when the scene is opened directly (no day picked on Pilih Hari).")]
+        [SerializeField] private int fallbackDayNumber = 1;
         [SerializeField] private float tideSeconds = 48f;
         [SerializeField] private float feedbackSeconds = 1.4f;
 
@@ -58,6 +58,7 @@ namespace PukatScam.Gameplay
         [SerializeField] private UnityEvent onLensOpened = new UnityEvent();
         [SerializeField] private UnityEvent onDayOver = new UnityEvent();
 
+        public DayInfo Day { get; private set; }
         public DayState State { get; private set; }
         public Phase CurrentPhase { get; private set; }
         public float TideLeft { get; private set; }
@@ -78,26 +79,31 @@ namespace PukatScam.Gameplay
             }
             if (pauseButton != null) pauseButton.onClick.AddListener(() => SetPaused(true));
             if (resumeButton != null) resumeButton.onClick.AddListener(() => SetPaused(false));
-            if (dayEndPanel != null && dayEndPanel.ReplayButton != null) dayEndPanel.ReplayButton.onClick.AddListener(Restart);
+            if (dayEndPanel != null)
+            {
+                if (dayEndPanel.ReplayButton != null) dayEndPanel.ReplayButton.onClick.AddListener(Restart);
+                if (dayEndPanel.JetiButton != null) dayEndPanel.JetiButton.onClick.AddListener(BackToJeti);
+            }
         }
 
         private void Start()
         {
-            if (deck == null || deck.messages.Count == 0)
+            Day = GameSession.SelectedDay ?? (catalog != null ? catalog.GetDay(fallbackDayNumber) : null);
+            if (Day == null || !Day.IsPlayable)
             {
-                Debug.LogError("CatchGameController: no DayDeck assigned, or the deck is empty.", this);
+                Debug.LogError("CatchGameController: no playable day (pick one on Pilih Hari, or check the DayCatalog).", this);
                 enabled = false;
                 return;
             }
 
-            State = new DayState(deck.messages);
+            State = new DayState(Day.deck.messages);
             if (pausePanel != null) pausePanel.SetActive(false);
             if (lensPanel != null) lensPanel.Hide();
             if (dayEndPanel != null) dayEndPanel.Hide();
             if (feedback != null) feedback.Hide();
             if (hud != null)
             {
-                hud.SetDay(dayNumber, locationName);
+                hud.SetDay(Day.dayNumber, Day.locationName);
                 hud.SetBait(State.Bait);
             }
             ShowCurrent();
@@ -154,10 +160,18 @@ namespace PukatScam.Gameplay
             if (pausePanel != null) pausePanel.SetActive(paused);
         }
 
+        /// <summary>MAIN SEMULA: play the same day again.</summary>
         public void Restart()
         {
             Time.timeScale = 1f;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        /// <summary>KEMBALI KE JETI.</summary>
+        public void BackToJeti()
+        {
+            Time.timeScale = 1f;
+            GameSession.GoToJeti();
         }
 
         private void OnSwiped(Verdict verdict)
@@ -233,7 +247,8 @@ namespace PukatScam.Gameplay
             CurrentPhase = Phase.DayOver;
             SetAnswerInput(false);
             if (card != null) card.gameObject.SetActive(false);
-            if (dayEndPanel != null) dayEndPanel.Show(State);
+            bool isNewBest = ProgressStore.RecordScore(Day.dayNumber, State.Score);
+            if (dayEndPanel != null) dayEndPanel.Show(State, ProgressStore.GetBestScore(Day.dayNumber), isNewBest);
             onDayOver.Invoke();
         }
 

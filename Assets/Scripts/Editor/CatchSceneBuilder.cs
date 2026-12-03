@@ -1,13 +1,10 @@
-using System.Linq;
 using PukatScam.Data;
 using PukatScam.Gameplay;
 using PukatScam.Views;
 using TMPro;
 using UnityEditor;
-using UnityEditor.SceneManagement;
 using UnityEngine;
-using UnityEngine.EventSystems;
-using UnityEngine.InputSystem.UI;
+using static PukatScam.EditorTools.UiBuild;
 
 namespace PukatScam.EditorTools
 {
@@ -17,42 +14,22 @@ namespace PukatScam.EditorTools
     /// </summary>
     public static class CatchSceneBuilder
     {
-        private const string ScenePath = "Assets/Scenes/Catch.unity";
-        private const string DeckPath = "Assets/Data/Day1/Day1Deck.asset";
-        private static readonly Vector2 Reference = new Vector2(1080f, 2340f);
-
-        private static Sprite _rounded;
-        private static Sprite _circle;
-
         [MenuItem("Pukat Scam/Build Catch Scene")]
         public static void Build()
         {
-            if (EditorApplication.isPlayingOrWillChangePlaymode)
+            if (!System.IO.File.Exists(SampleDayCreator.CatalogPath))
             {
-                Debug.LogWarning("Pukat Scam: exit Play mode before building the Catch scene.");
+                Debug.LogError($"Pukat Scam: {SampleDayCreator.CatalogPath} not found. Run Pukat Scam > Create Sample Day 1 first.");
                 return;
             }
-            if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return;
-
-            if (!System.IO.File.Exists(DeckPath))
-            {
-                Debug.LogError($"Pukat Scam: {DeckPath} not found. Run Pukat Scam > Create Sample Day 1 first.");
-                return;
-            }
-
-            // Load assets only after NewScene: opening a new scene unloads assets loaded before it.
-            var scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
-            var deck = AssetDatabase.LoadAssetAtPath<DayDeck>(DeckPath);
-            _rounded = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/UISprite.psd");
-            _circle = AssetDatabase.GetBuiltinExtraResource<Sprite>("UI/Skin/Knob.psd");
+            if (!BeginScene(SceneNames.Catch, out var scene)) return;
+            var catalog = AssetDatabase.LoadAssetAtPath<DayCatalog>(SampleDayCreator.CatalogPath);
 
             CreateCamera();
             CreateEventSystem();
             var canvas = CreateCanvas();
 
-            var safe = Node("SafeArea", canvas.transform);
-            Stretch(safe);
-            safe.gameObject.AddComponent<UnityEngine.UI.SafeArea>();
+            var safe = SafeFrame("SafeArea", canvas.transform);
 
             var hud = safe.gameObject.AddComponent<CatchHud>();
             var pauseButton = BuildTopBar(safe, hud);
@@ -64,7 +41,7 @@ namespace PukatScam.EditorTools
             var dayEnd = BuildDayEndPanel(canvas.transform);
 
             var controller = new GameObject("CatchGame").AddComponent<CatchGameController>();
-            Set(controller, "deck", deck);
+            Set(controller, "catalog", catalog);
             Set(controller, "card", card);
             Set(controller, "cardView", cardView);
             Set(controller, "hud", hud);
@@ -79,47 +56,7 @@ namespace PukatScam.EditorTools
             Set(controller, "pausePanel", pausePanel);
             Set(controller, "resumeButton", resume);
 
-            EditorSceneManager.SaveScene(scene, ScenePath);
-            AddSceneToBuildSettingsFirst(ScenePath);
-            Debug.Log($"Pukat Scam: built {ScenePath}.");
-        }
-
-        // ---------- Scene basics ----------
-
-        private static void CreateCamera()
-        {
-            var go = new GameObject("Main Camera") { tag = "MainCamera" };
-            var cam = go.AddComponent<Camera>();
-            cam.orthographic = true;
-            cam.clearFlags = CameraClearFlags.SolidColor;
-            cam.backgroundColor = Palette.Sea;
-            go.transform.position = new Vector3(0f, 0f, -10f);
-        }
-
-        private static void CreateEventSystem()
-        {
-            var go = new GameObject("EventSystem");
-            go.AddComponent<EventSystem>();
-            var module = go.AddComponent<InputSystemUIInputModule>();
-            module.AssignDefaultActions();
-        }
-
-        private static Canvas CreateCanvas()
-        {
-            var go = new GameObject("Canvas", typeof(RectTransform));
-            var canvas = go.AddComponent<Canvas>();
-            canvas.renderMode = RenderMode.ScreenSpaceOverlay;
-            var scaler = go.AddComponent<UnityEngine.UI.CanvasScaler>();
-            scaler.uiScaleMode = UnityEngine.UI.CanvasScaler.ScaleMode.ScaleWithScreenSize;
-            scaler.referenceResolution = Reference;
-            scaler.screenMatchMode = UnityEngine.UI.CanvasScaler.ScreenMatchMode.MatchWidthOrHeight;
-            scaler.matchWidthOrHeight = 0.5f;
-            go.AddComponent<UnityEngine.UI.GraphicRaycaster>();
-
-            var bg = Node("Background", go.transform);
-            Stretch(bg);
-            Img(bg, Palette.Sea, null);
-            return canvas;
+            SaveScene(scene, SceneNames.Catch);
         }
 
         // ---------- Top bar ----------
@@ -155,7 +92,7 @@ namespace PukatScam.EditorTools
                 var dot = Node($"BaitDot{i + 1}", bar);
                 float x = -40 - (dots.Length - 1 - i) * 52;
                 Place(dot, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(x, -34), new Vector2(38, 38));
-                dots[i] = Img(dot, Palette.Brown, _circle);
+                dots[i] = Img(dot, Palette.Brown, CircleSprite);
             }
 
             Set(hud, "dayText", day);
@@ -177,11 +114,11 @@ namespace PukatScam.EditorTools
 
             var track = Node("TideTrack", tide);
             Place(track, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(0, 30));
-            Rounded(Img(track, Palette.SeaDark, _rounded), 0.3f);
+            Rounded(Img(track, Palette.SeaDark, RoundedSprite), 0.3f);
 
             var fill = Node("TideFill", track);
             Stretch(fill);
-            var fillImg = Img(fill, Palette.Sand, _rounded);
+            var fillImg = Img(fill, Palette.Sand, RoundedSprite);
             Rounded(fillImg, 0.3f);
 
             Set(hud, "tideText", label);
@@ -207,11 +144,11 @@ namespace PukatScam.EditorTools
 
             var shadow = Node("Shadow", note);
             Stretch(shadow, 14, -18, -14, 18);
-            Rounded(Img(shadow, Palette.Shadow, _rounded), 0.12f);
+            Rounded(Img(shadow, Palette.Shadow, RoundedSprite), 0.12f);
 
             var paper = Node("Paper", note);
             Stretch(paper);
-            var paperImg = Img(paper, Palette.Paper, _rounded);
+            var paperImg = Img(paper, Palette.Paper, RoundedSprite);
             Rounded(paperImg, 0.12f);
             paperImg.raycastTarget = true; // the drag surface
 
@@ -226,10 +163,10 @@ namespace PukatScam.EditorTools
             // A brown ring behind every channel icon keeps light icons visible on the paper.
             var iconRing = Node("ChannelIconRing", content);
             Place(iconRing, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), Vector2.zero, new Vector2(112, 112));
-            Img(iconRing, Palette.Brown, _circle);
+            Img(iconRing, Palette.Brown, CircleSprite);
             var icon = Node("ChannelIcon", iconRing);
             Place(icon, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(100, 100));
-            var iconImg = Img(icon, Palette.Brown, _circle);
+            var iconImg = Img(icon, Palette.Brown, CircleSprite);
             var iconLabel = Text(icon, "Label", "SMS", 32, Palette.Paper, FontStyles.Bold, TextAlignmentOptions.Center);
             Stretch(iconLabel.rectTransform);
 
@@ -293,7 +230,7 @@ namespace PukatScam.EditorTools
             fbGroup.alpha = 0f; // hidden until an answer is given
             fbGroup.blocksRaycasts = false;
             fbGroup.interactable = false;
-            var fbBg = Img(fb, Palette.Sea, _rounded);
+            var fbBg = Img(fb, Palette.Sea, RoundedSprite);
             Rounded(fbBg, 0.12f);
             var fbTitle = Text(fb, "Title", "Tepat!", 100, Palette.Paper, FontStyles.Bold, TextAlignmentOptions.Center);
             Place(fbTitle.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -30), new Vector2(-40, 120));
@@ -314,7 +251,7 @@ namespace PukatScam.EditorTools
             var rt = Node(name, parent);
             Place(rt, corner, corner, corner, pos, new Vector2(300, 110));
             rt.localRotation = Quaternion.Euler(0, 0, tilt);
-            Rounded(Img(rt, color, _rounded), 0.2f);
+            Rounded(Img(rt, color, RoundedSprite), 0.2f);
             var t = Text(rt, "Label", label, 60, Palette.Paper, FontStyles.Bold, TextAlignmentOptions.Center);
             Stretch(t.rectTransform);
             var group = rt.gameObject.AddComponent<CanvasGroup>();
@@ -352,20 +289,20 @@ namespace PukatScam.EditorTools
 
             var ring = Node("Ring", root);
             Place(ring, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(156, 156));
-            var ringImg = Img(ring, Palette.Brown, _circle);
+            var ringImg = Img(ring, Palette.Brown, CircleSprite);
             ringImg.raycastTarget = true;
 
             var face = Node("Face", ring);
             Place(face, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(132, 132));
-            Img(face, Palette.Paper, _circle);
+            Img(face, Palette.Paper, CircleSprite);
 
             // Magnifier: a lens ring and a handle.
             var lens = Node("Lens", face);
             Place(lens, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(-10, 10), new Vector2(62, 62));
-            Img(lens, Palette.Brown, _circle);
+            Img(lens, Palette.Brown, CircleSprite);
             var glass = Node("Glass", lens);
             Place(glass, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(42, 42));
-            Img(glass, Palette.Paper, _circle);
+            Img(glass, Palette.Paper, CircleSprite);
             var handle = Node("Handle", face);
             Place(handle, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(24, -24), new Vector2(14, 44));
             handle.localRotation = Quaternion.Euler(0, 0, 45f);
@@ -401,7 +338,7 @@ namespace PukatScam.EditorTools
             // Message card with the flags underlined.
             var card = Node("MessageCard", frame);
             Place(card, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -250), new Vector2(960, 760));
-            Rounded(Img(card, Palette.Paper, _rounded), 0.12f);
+            Rounded(Img(card, Palette.Paper, RoundedSprite), 0.12f);
 
             var content = Node("Content", card);
             Stretch(content, 50, 50, 50, 50);
@@ -449,7 +386,7 @@ namespace PukatScam.EditorTools
             // "Tanda bahaya" list.
             var flags = Node("FlagsCard", frame);
             Place(flags, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -1040), new Vector2(960, 640));
-            Rounded(Img(flags, Palette.Sand, _rounded), 0.12f);
+            Rounded(Img(flags, Palette.Sand, RoundedSprite), 0.12f);
 
             var flagsTitle = Text(flags, "Title", "Tanda bahaya", 46, Palette.Ink, FontStyles.Bold, TextAlignmentOptions.Left);
             Place(flagsTitle.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(50, -36), new Vector2(-100, 64));
@@ -493,20 +430,6 @@ namespace PukatScam.EditorTools
             return view;
         }
 
-        /// <summary>A red circle with a white number: Mod Kanta marker and list bullet.</summary>
-        private static RectTransform NumberCircle(Transform parent, string name, int number, float size, float fontSize)
-        {
-            var rt = Node(name, parent);
-            Place(rt, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(size, size));
-            Img(rt, Palette.Red, _circle);
-            var label = Text(rt, "Number", number.ToString(), fontSize, Palette.Paper, FontStyles.Bold, TextAlignmentOptions.Center);
-            Stretch(label.rectTransform, size * 0.15f, size * 0.15f, size * 0.15f, size * 0.15f);
-            label.enableAutoSizing = true; // markers are resized to the text they sit in
-            label.fontSizeMin = 12;
-            label.fontSizeMax = fontSize;
-            return rt;
-        }
-
         private static (GameObject, UnityEngine.UI.Button) BuildPausePanel(Transform canvas)
         {
             var overlay = Node("PausePanel", canvas);
@@ -515,9 +438,9 @@ namespace PukatScam.EditorTools
 
             var panel = Node("Panel", overlay);
             Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(760, 560));
-            Rounded(Img(panel, Palette.Paper, _rounded), 0.12f);
+            Rounded(Img(panel, Palette.Paper, RoundedSprite), 0.12f);
 
-            var title = Text(panel, "Title", "Rehat", 80, Palette.Ink, FontStyles.Bold, TextAlignmentOptions.Center);
+            var title = Text(panel, "Title", "Jeda", 80, Palette.Ink, FontStyles.Bold, TextAlignmentOptions.Center);
             Place(title.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -60), new Vector2(0, 100));
             var sub = Text(panel, "Subtitle", "Air surut berhenti sekejap.", 38, Palette.InkSoft, FontStyles.Normal, TextAlignmentOptions.Center);
             Place(sub.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -170), new Vector2(-60, 60));
@@ -536,145 +459,35 @@ namespace PukatScam.EditorTools
             Img(overlay, Palette.Dim, null).raycastTarget = true;
 
             var panel = Node("Panel", overlay);
-            Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880, 1000));
-            Rounded(Img(panel, Palette.Paper, _rounded), 0.12f);
+            Place(panel, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(880, 1060));
+            Panel(panel, Palette.Paper);
 
             var title = Text(panel, "Title", "Hari Selesai", 84, Palette.Ink, FontStyles.Bold, TextAlignmentOptions.Center);
-            Place(title.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -80), new Vector2(0, 110));
+            PlaceTop(title.rectTransform, 80, 820, 110);
             var subtitle = Text(panel, "Subtitle", "Semua 10 tangkapan selesai.", 40, Palette.InkSoft, FontStyles.Normal, TextAlignmentOptions.Center);
-            Place(subtitle.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0.5f, 1), new Vector2(0, -200), new Vector2(-60, 60));
+            PlaceTop(subtitle.rectTransform, 200, 820, 60);
 
             var score = Text(panel, "ScoreText", "Mata: 0", 76, Palette.Brown, FontStyles.Bold, TextAlignmentOptions.Center);
-            Place(score.rectTransform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 70), new Vector2(0, 100));
+            PlaceTop(score.rectTransform, 330, 820, 100);
             var accuracy = Text(panel, "AccuracyText", "Ketepatan: 0%  (0/0)", 46, Palette.Ink, FontStyles.Normal, TextAlignmentOptions.Center);
-            Place(accuracy.rectTransform, new Vector2(0, 0.5f), new Vector2(1, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, -40), new Vector2(0, 70));
+            PlaceTop(accuracy.rectTransform, 440, 820, 70);
+            var best = Text(panel, "BestText", "Terbaik: 0", 42, Palette.Sea, FontStyles.Bold, TextAlignmentOptions.Center);
+            PlaceTop(best.rectTransform, 530, 820, 64);
 
             var replay = MakeButton(panel, "ReplayButton", "MAIN SEMULA", Palette.Sea, Palette.Paper, 50);
-            Place(replay.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 90), new Vector2(560, 150));
+            Place(replay.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 250), new Vector2(640, 140));
+            var jeti = MakeButton(panel, "JetiButton", "KEMBALI KE JETI", Palette.Sand, Palette.Ink, 46);
+            Place(jeti.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 80), new Vector2(640, 140));
 
             var view = overlay.gameObject.AddComponent<DayEndPanel>();
             Set(view, "subtitleText", subtitle);
             Set(view, "scoreText", score);
             Set(view, "accuracyText", accuracy);
+            Set(view, "bestText", best);
             Set(view, "replayButton", replay);
+            Set(view, "jetiButton", jeti);
             overlay.gameObject.SetActive(false);
             return view;
-        }
-
-        // ---------- Helpers ----------
-
-        private static RectTransform Node(string name, Transform parent)
-        {
-            var go = new GameObject(name, typeof(RectTransform));
-            go.layer = LayerMask.NameToLayer("UI");
-            go.transform.SetParent(parent, false);
-            return (RectTransform)go.transform;
-        }
-
-        private static void Place(RectTransform rt, Vector2 anchorMin, Vector2 anchorMax, Vector2 pivot, Vector2 pos, Vector2 size)
-        {
-            rt.anchorMin = anchorMin;
-            rt.anchorMax = anchorMax;
-            rt.pivot = pivot;
-            rt.anchoredPosition = pos;
-            rt.sizeDelta = size;
-        }
-
-        /// <summary>Fill the parent, inset by the given margins (negative = extend outside).</summary>
-        private static void Stretch(RectTransform rt, float left = 0, float bottom = 0, float right = 0, float top = 0)
-        {
-            rt.anchorMin = Vector2.zero;
-            rt.anchorMax = Vector2.one;
-            rt.pivot = new Vector2(0.5f, 0.5f);
-            rt.offsetMin = new Vector2(left, bottom);
-            rt.offsetMax = new Vector2(-right, -top);
-        }
-
-        private static UnityEngine.UI.Image Img(RectTransform rt, Color color, Sprite sprite)
-        {
-            var img = rt.gameObject.AddComponent<UnityEngine.UI.Image>();
-            img.sprite = sprite;
-            img.color = color;
-            img.raycastTarget = false;
-            if (sprite == _rounded) img.type = UnityEngine.UI.Image.Type.Sliced;
-            return img;
-        }
-
-        /// <summary>Lower multiplier = larger corner radius on the sliced built-in sprite.</summary>
-        private static void Rounded(UnityEngine.UI.Image img, float pixelsPerUnitMultiplier)
-        {
-            img.type = UnityEngine.UI.Image.Type.Sliced;
-            img.pixelsPerUnitMultiplier = pixelsPerUnitMultiplier;
-        }
-
-        private static TextMeshProUGUI Text(Transform parent, string name, string text, float size, Color color,
-                                            FontStyles style, TextAlignmentOptions align)
-        {
-            var rt = Node(name, parent);
-            var t = rt.gameObject.AddComponent<TextMeshProUGUI>();
-            t.text = text;
-            t.fontSize = size;
-            t.color = color;
-            t.fontStyle = style;
-            t.alignment = align;
-            t.raycastTarget = false;
-            return t;
-        }
-
-        private static UnityEngine.UI.Button MakeButton(Transform parent, string name, string label, Color bg, Color fg, float fontSize)
-        {
-            var rt = Node(name, parent);
-            var img = Img(rt, bg, _rounded);
-            Rounded(img, 0.18f);
-            img.raycastTarget = true;
-            var button = rt.gameObject.AddComponent<UnityEngine.UI.Button>();
-            button.targetGraphic = img;
-            button.colors = Tints();
-            var t = Text(rt, "Label", label, fontSize, fg, FontStyles.Bold, TextAlignmentOptions.Center);
-            Stretch(t.rectTransform);
-            return button;
-        }
-
-        private static UnityEngine.UI.ColorBlock Tints()
-        {
-            var c = UnityEngine.UI.ColorBlock.defaultColorBlock;
-            c.normalColor = Color.white;
-            c.highlightedColor = new Color(1f, 1f, 1f, 1f);
-            c.pressedColor = new Color(0.82f, 0.82f, 0.82f, 1f);
-            c.selectedColor = Color.white;
-            c.disabledColor = new Color(1f, 1f, 1f, 0.45f);
-            c.fadeDuration = 0.1f;
-            return c;
-        }
-
-        private static void Set(Object target, string field, Object value)
-        {
-            var so = new SerializedObject(target);
-            var prop = so.FindProperty(field);
-            if (prop == null)
-            {
-                Debug.LogError($"CatchSceneBuilder: {target.GetType().Name} has no serialized field '{field}'.");
-                return;
-            }
-            prop.objectReferenceValue = value;
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void SetArray(Object target, string field, Object[] values)
-        {
-            var so = new SerializedObject(target);
-            var prop = so.FindProperty(field);
-            prop.arraySize = values.Length;
-            for (int i = 0; i < values.Length; i++)
-                prop.GetArrayElementAtIndex(i).objectReferenceValue = values[i];
-            so.ApplyModifiedPropertiesWithoutUndo();
-        }
-
-        private static void AddSceneToBuildSettingsFirst(string path)
-        {
-            var scenes = EditorBuildSettings.scenes.Where(s => s.path != path).ToList();
-            scenes.Insert(0, new EditorBuildSettingsScene(path, true));
-            EditorBuildSettings.scenes = scenes.ToArray();
         }
     }
 }

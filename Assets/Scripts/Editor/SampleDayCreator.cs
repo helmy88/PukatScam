@@ -13,6 +13,10 @@ namespace PukatScam.EditorTools
     {
         private const string Folder = "Assets/Data/Day1";
         private const string DeckPath = Folder + "/Day1Deck.asset";
+        public const string CatalogPath = "Assets/Data/DayCatalog.asset";
+
+        /// <summary>Days listed on Pilih Hari. Days without a deck show as locked.</summary>
+        private const int ListedDays = 5;
 
         [MenuItem("Pukat Scam/Create Sample Day 1")]
         public static void CreateSampleDay1()
@@ -39,8 +43,27 @@ namespace PukatScam.EditorTools
             }
 
             EditorUtility.SetDirty(deck);
+            UpdateCatalog(deck);
             AssetDatabase.SaveAssets();
-            Debug.Log($"Pukat Scam: created {deck.messages.Count} Day 1 messages and {DeckPath}.", deck);
+            Debug.Log($"Pukat Scam: created {deck.messages.Count} Day 1 messages, {DeckPath} and {CatalogPath}.", deck);
+        }
+
+        /// <summary>
+        /// Sets Day 1 in the catalog and makes sure Days 2..ListedDays exist (locked, no deck).
+        /// Other days are left as they are, so decks added later by hand are kept.
+        /// </summary>
+        private static void UpdateCatalog(DayDeck day1Deck)
+        {
+            var catalog = LoadOrCreate<DayCatalog>(CatalogPath);
+            for (int n = 1; n <= ListedDays; n++)
+            {
+                if (catalog.GetDay(n) == null) catalog.days.Add(new DayInfo { dayNumber = n });
+            }
+            var day1 = catalog.GetDay(1);
+            day1.locationName = "Kuala Sepetang";
+            day1.deck = day1Deck;
+            catalog.days.Sort((a, b) => a.dayNumber.CompareTo(b.dayNumber));
+            EditorUtility.SetDirty(catalog);
         }
 
         private static List<MessageDef> Day1Messages() => new List<MessageDef>
