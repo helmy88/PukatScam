@@ -1,0 +1,76 @@
+# Pukat Scam
+
+A 2D portrait mobile game about spotting phishing, written in **Bahasa Malaysia** for university students. Built by USAS.
+
+## Concept
+
+The player is **Pak Mat**, fishing at a kampung jetty. Each catch reeled in is a message: an **SMS**, a **WhatsApp** message or an **e-mel**. For each one, the player decides whether it is a scam or genuine before the tide goes out.
+
+## Rules
+
+| Rule | Detail |
+|---|---|
+| Swipe **left** = **Lepas** | "Release": the player judges the message a **scam**. |
+| Swipe **right** = **Simpan** | "Keep": the player judges the message **genuine**. |
+| **Air surut** | The tide timer for each catch. **If it runs out, it counts as a wrong answer.** |
+| **Mod Kanta** | Lens mode. Highlights **up to 3 red flags** in a scam message, each with a short explanation. **2 uses per Hari.** |
+| **Hari** | A day = **10 catches**. |
+| **Umpan** | Bait. The player starts each Hari with **3 Umpan**. Each wrong answer (including a timeout) costs **1 Umpan**. At 0 Umpan, the day is over. |
+| **Mata** | Points. **+10** for each correct answer. |
+
+Not decided yet: how long the Air surut timer is, whether a wrong answer also loses points, and whether unused Mod Kanta uses or Umpan carry over between days. Ask before you assume any of these.
+
+## Glossary (BM → code naming)
+
+Use the English name in code and the BM term in player-facing text.
+
+| BM (UI) | Meaning | Code name |
+|---|---|---|
+| Lepas | Release → mark as scam | `Verdict.Scam` / `SwipeLeft` |
+| Simpan | Keep → mark as genuine | `Verdict.Genuine` / `SwipeRight` |
+| Air surut | Tide going out (the timer) | `TideTimer` |
+| Mod Kanta | Lens mode (red-flag reveal) | `LensMode` |
+| Hari | Day (one round of 10 catches) | `Day` |
+| Umpan | Bait (lives) | `Bait` |
+| Mata | Points (score) | `Score` |
+| Tangkapan | Catch (one message) | `Catch` / `Message` |
+| Tanda merah | Red flag | `RedFlag` |
+| e-mel / SMS / WhatsApp | Message channel | `MessageChannel` |
+
+## Tech stack
+
+- **Engine:** Unity 6.6 (`6000.6.x`, see `ProjectSettings/ProjectVersion.txt`)
+- **Language:** C#
+- **Rendering:** URP 2D (Universal Render Pipeline with the 2D Renderer)
+- **UI:** uGUI (Canvas), **not** UI Toolkit, for in-game UI
+  - Canvas Scaler: *Scale With Screen Size*, reference resolution **1080 × 2340**, portrait
+- **Input:** Input System package (`com.unity.inputsystem`). Swipes go through it, not the legacy `Input` class.
+- **Platform:** Android, **portrait only**
+- **Player Settings:** Company `USAS`, Product `Pukat Scam`, Android id `com.USAS.PukatScam`
+
+## Conventions
+
+- **All player-facing text is in Bahasa Malaysia**: UI labels, message content, red-flag explanations, tutorials. Use natural Malaysian phrasing that suits university students.
+- **Code, identifiers and comments are in English.**
+- Keep message content (the catches, their verdicts and their red flags) as data in `Assets/Data`, not hard-coded in scripts.
+- Example scam messages must be clearly fictional. Don't use real phone numbers, real URLs that resolve, or real people. Use plausible look-alikes of brands, banks and agencies only for teaching, and never reproduce a real organisation's logo.
+
+## Folder layout
+
+```
+Assets/
+  Scripts/   C# code
+  Scenes/    Unity scenes
+  Data/      message content and ScriptableObjects / JSON
+  Art/       sprites, backgrounds, fonts
+  Audio/     SFX and music
+  Prefabs/   reusable GameObjects
+  UI/        UI prefabs, sprites and styles
+  Settings/  URP / renderer assets (from the template)
+```
+
+## Working with the Editor
+
+- The project has the `com.unity.pipeline` package, so a running Editor can be driven with the `unity` CLI (`unity status`, `unity command ...`, `unity command script eval ...`).
+- Prefer driving the Editor over hand-editing `.unity`, `.prefab` or `.asset` YAML.
+- Create assets and folders through the Editor so it writes the `.meta` files. Always commit `.meta` files.

@@ -45,3 +45,10 @@ crashlytics-build.properties
 # OS
 .DS_Store
 Thumbs.db
+
+# Misc Unity / tooling
+.utmp/
+.consulo/
+ExportedObj/
+sysinfo.txt
+*.stackdump
