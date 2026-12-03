@@ -69,7 +69,7 @@ Use the English name in code and the BM term in player-facing text.
 
 ## Game flow and scenes
 
-Splash → 2 onboarding cards (first launch only) → Jeti Utama → Pilih Hari → Taklimat Hari → Catch → Hari Selesai (MAIN SEMULA replays the day; KEMBALI KE JETI goes back to Jeti Utama). Jeti Utama also opens **Dah Terkena Scam?** (bank, NSRC 997, laporan polis). Ensiklopedia, Profil and Tetapan are disabled "Akan datang" placeholders.
+Splash → 2 onboarding cards (first launch only) → Jeti Utama → Pilih Hari → Taklimat Hari → Catch → Hari Selesai (MAIN SEMULA replays the day; KEMBALI KE JETI goes back to Jeti Utama). Jeti Utama also opens **Dah Terkena Scam?** (NSRC 997, bank, Semak Mule PDRM, laporan polis, kata laluan/2FA; information only, nothing dials or opens). Ensiklopedia, Profil and Tetapan are disabled "Akan datang" placeholders.
 
 | Scene (build index) | Contents | Builder |
 |---|---|---|
@@ -77,17 +77,26 @@ Splash → 2 onboarding cards (first launch only) → Jeti Utama → Pilih Hari 
 | `Jeti` (1) | Jeti Utama, Pilih Hari, Taklimat Hari, Dah Terkena Scam? (`JetiController`, `DaySlotView`) | `FrontEndSceneBuilder.BuildJeti` |
 | `Catch` (2) | Core gameplay (see below) | `CatchSceneBuilder.Build` |
 
-- All three scenes are **generated**: **Pukat Scam → Build All Scenes** (or the per-scene menu items) rebuilds them from scratch and sets the build order. Change the builders, never hand-edit the scenes. Shared builder helpers are in `Assets/Scripts/Editor/UiBuild.cs`.
+- All three scenes are **generated**: **Pukat Scam → Build All Scenes** (or the per-scene menu items) rebuilds them from scratch and sets the build order. Change the builders, never hand-edit the scenes. Shared builder helpers are in `Assets/Scripts/Editor/UiBuild.cs`; the jetty scenery and the paper message note are in `SceneryBuild.cs`.
 - `GameSession` (static) carries the picked day into Catch and holds scene loading; `SceneNames` holds the scene names. Opening Catch directly in the Editor plays `fallbackDayNumber` from the catalog.
 - `ProgressStore` saves to PlayerPrefs, under keys starting `pukatscam.`: `onboardingSeen`, and `bestScore.day{n}` (best Mata per Hari, shown on Hari Selesai and Pilih Hari). **Pukat Scam → Reset Saved Progress** clears them.
 
 ## Catch scene (core gameplay)
 
 - Rules live in `DayState` (plain C#, no Unity UI). `CatchGameController` runs the flow: show card → tide timer → verdict → feedback → next / Hari Selesai.
-- Views live in `Assets/Scripts/UI`, under the `PukatScam.Views` namespace. Placeholder colours are in `Palette.cs`.
-- **Mod Kanta** (`LensPanel`): **periksa** spends one of 2 charges per Hari (`DayState.TryUseLens`), stops the tide and shows the message with each flag underlined in red plus a numbered marker, and the "Tanda bahaya" list. At 0 charges periksa is dimmed and disabled. After an Alamak! on a scam, the same panel opens for free with SETERUSNYA.
-  - `RedFlagLocator` finds flags (sender → body → link) for both the game and the Create Sample Day 1 check. `FlagMarkup` wraps message text in `<noparse>` and uses only `<u>` and `<space>` tags. No `<link>` tags.
+- Views live in `Assets/Scripts/UI`, under the `PukatScam.Views` namespace. Colours are in `Palette.cs`. `NoteLayout` sizes the message note to its text (the body auto-sizes 11–15 pt to fit).
+- **Mod Kanta** (`LensPanel`): **periksa** spends one of 2 charges per Hari (`DayState.TryUseLens`), stops the tide and shows the message with each flag in coral and underlined, a numbered marker in the gutter right of the note level with the flag's line, and the "Tanda bahaya" list under the note. At 0 charges periksa is dimmed and disabled. After an Alamak! on a scam, the same panel opens for free with SETERUSNYA.
+  - `RedFlagLocator` finds flags (sender → body → link) for both the game and the Create Sample Day 1 check. `FlagMarkup` wraps message text in `<noparse>` and uses only `<color>` and `<u>` tags. No `<link>` tags.
 - The pause screen is **Jeda**. Pausing hides the card, so a message can't be read while the tide is stopped.
+- Hari Selesai hides the play UI and shows the result sheet over open sea: scams released, genuine kept, mistakes (`DayState.ScamsReleased` / `GenuineKept` / `MistakeCount`), accuracy, Mata and best score.
+
+## Visual design (Figma)
+
+- Source: Figma file `zxscVVlKSQc8sbAWjA1Q4V`, page "Pukat Scam — Mobile" (frames 01 Splash, 05 Jeti Utama, 11 Tangkapan — SMS, 15 Mod Kanta, 19 Hari Selesai, plus onboarding, Taklimat, Jeda, Dah terkena scam?). The design is the reference for layout; features it shows that the game doesn't have (syiling, streaks, stars, map/Peta, Kedai Umpan, Cabaran hari ini, a TELEFON 997 button, a player name) are not built unless asked.
+- Builders lay out in **Figma points**: a 390 × 844 frame scaled by `UiBuild.K` (1080 / 390) onto a centred 1080 × 2340 `Stage`. `Fig(x, y, w, h)` places from the top-left like Figma; `FigC` adds a rotation (Figma degrees, clockwise). Backgrounds stretch past the stage for other aspect ratios.
+- Shadows are hard offset copies (no blur), as in the design. Buttons are `SignButton`s (nailed boards: coral, wood or paper) with Permanent Marker labels.
+- **Fonts** (Google Fonts, licences next to the files in `Assets/Art/Fonts`): Caveat Bold for titles and numbers, Patrick Hand for UI text, Permanent Marker for sign buttons, Courier Prime (Regular/Bold) for message bodies and links. **Pukat Scam → Build Font Assets** makes the TMP font assets (static atlases: ASCII plus « » · – — ‘ ’ “ ” … • × é; anything else falls back to LiberationSans). Add characters to `FontAssetBuilder.Extra` and run **Rebuild Font Assets** if new text needs them.
+- **Art** is in `Assets/Art/Sprites/{Scene,UI,Icons}`, exported from Figma at 2x (sky texture, sun, clouds, kampung, waves, jetty, Pak Mat, rods and lines per screen, bobber, tape, nails, icons). `ArtImport` (an AssetPostprocessor) sets their import settings; `UI/RoundRect.png` is the 9-sliced shape for every rounded panel, pill and circle. Rods and lines are separate sprites per screen because the pose differs.
 
 ## Folder layout
 

@@ -1,0 +1,1679 @@
+fileFormatVersion: 2
+guid: ff0e3704e9bac1c46927b915837ff6c6
+TextureImporter:
+  internalIDToNameTable:
+  - first:
+      213: -2084475318040803282
+    second: PaperTextureDark_0
+  - first:
+      213: 6223516585539320229
+    second: PaperTextureDark_1
+  - first:
+      213: 3975385720265394857
+    second: PaperTextureDark_2
+  - first:
+      213: -8549677993700069443
+    second: PaperTextureDark_3
+  - first:
+      213: -6044208039713618813
+    second: PaperTextureDark_4
+  - first:
+      213: -6846861559783314293
+    second: PaperTextureDark_5
+  - first:
+      213: 1496023715344057880
+    second: PaperTextureDark_6
+  - first:
+      213: 5442099992703356911
+    second: PaperTextureDark_7
+  - first:
+      213: -4122896532486331344
+    second: PaperTextureDark_8
+  - first:
+      213: 240727519294310165
+    second: PaperTextureDark_9
+  - first:
+      213: 5868416628272540057
+    second: PaperTextureDark_10
+  - first:
+      213: -301255780734827016
+    second: PaperTextureDark_11
+  - first:
+      213: -3051532333997825277
+    second: PaperTextureDark_12
+  - first:
+      213: 5569411208491647712
+    second: PaperTextureDark_13
+  - first:
+      213: -2362215484854463983
+    second: PaperTextureDark_14
+  - first:
+      213: -7377601792065379195
+    second: PaperTextureDark_15
+  - first:
+      213: -4852556292513172272
+    second: PaperTextureDark_16
+  - first:
+      213: 6785419791872618892
+    second: PaperTextureDark_17
+  - first:
+      213: 6507774712409410398
+    second: PaperTextureDark_18
+  - first:
+      213: -1741398722345455911
+    second: PaperTextureDark_19
+  - first:
+      213: -1164962233523330430
+    second: PaperTextureDark_20
+  - first:
+      213: 7502190359767111233
+    second: PaperTextureDark_21
+  - first:
+      213: 7898883890902128994
+    second: PaperTextureDark_22
+  - first:
+      213: 252682600936782224
+    second: PaperTextureDark_23
+  - first:
+      213: -8160775257232148400
+    second: PaperTextureDark_24
+  - first:
+      213: 587613566550158041
+    second: PaperTextureDark_25
+  - first:
+      213: 2842534194542883431
+    second: PaperTextureDark_26
+  - first:
+      213: -8166709991031837848
+    second: PaperTextureDark_27
+  - first:
+      213: -1930676084685380586
+    second: PaperTextureDark_28
+  - first:
+      213: -1497036993098762663
+    second: PaperTextureDark_29
+  - first:
+      213: 8445304567188585206
+    second: PaperTextureDark_30
+  - first:
+      213: -4959427867965343707
+    second: PaperTextureDark_31
+  - first:
+      213: 4353536952960844931
+    second: PaperTextureDark_32
+  - first:
+      213: -8463092543092260885
+    second: PaperTextureDark_33
+  - first:
+      213: 4212226819397060887
+    second: PaperTextureDark_34
+  - first:
+      213: -8364402245810043514
+    second: PaperTextureDark_35
+  - first:
+      213: -8089522040359197099
+    second: PaperTextureDark_36
+  - first:
+      213: 432305510563824448
+    second: PaperTextureDark_37
+  - first:
+      213: 781187443363441281
+    second: PaperTextureDark_38
+  - first:
+      213: -1294872123736079254
+    second: PaperTextureDark_39
+  - first:
+      213: 318654701415787627
+    second: PaperTextureDark_40
+  - first:
+      213: -8069090963106656192
+    second: PaperTextureDark_41
+  - first:
+      213: -8507886691616035918
+    second: PaperTextureDark_42
+  - first:
+      213: 453913753239704216
+    second: PaperTextureDark_43
+  - first:
+      213: -6562816926668804030
+    second: PaperTextureDark_44
+  - first:
+      213: -3250025777594499753
+    second: PaperTextureDark_45
+  - first:
+      213: 3341607735805070798
+    second: PaperTextureDark_46
+  - first:
+      213: 7016825523958874056
+    second: PaperTextureDark_47
+  - first:
+      213: -8395012570189595434
+    second: PaperTextureDark_48
+  - first:
+      213: -3012868873002433483
+    second: PaperTextureDark_49
+  - first:
+      213: 4607328092837963679
+    second: PaperTextureDark_50
+  - first:
+      213: 118186024416658731
+    second: PaperTextureDark_51
+  - first:
+      213: -9008403453647157631
+    second: PaperTextureDark_52
+  - first:
+      213: 515892690173932594
+    second: PaperTextureDark_53
+  - first:
+      213: -8688766019741076617
+    second: PaperTextureDark_54
+  - first:
+      213: -5090368561495296115
+    second: PaperTextureDark_55
+  - first:
+      213: 296020223303410731
+    second: PaperTextureDark_56
+  - first:
+      213: 9158825763125237351
+    second: PaperTextureDark_57
+  - first:
+      213: -1906675084210212667
+    second: PaperTextureDark_58
+  externalObjects: {}
+  serializedVersion: 13
+  mipmaps:
+    mipMapMode: 0
+    enableMipMap: 0
+    sRGBTexture: 1
+    linearTexture: 0
+    fadeOut: 0
+    borderMipMap: 0
+    mipMapsPreserveCoverage: 0
+    alphaTestReferenceValue: 0.5
+    mipMapFadeDistanceStart: 1
+    mipMapFadeDistanceEnd: 3
+  bumpmap:
+    convertToNormalMap: 0
+    externalNormalMap: 0
+    heightScale: 0.25
+    normalMapFilter: 0
+    flipGreenChannel: 0
+  isReadable: 0
+  streamingMipmaps: 0
+  streamingMipmapsPriority: 0
+  vTOnly: 0
+  ignoreMipmapLimit: 0
+  grayScaleToAlpha: 0
+  generateCubemap: 6
+  cubemapConvolution: 0
+  seamlessCubemap: 0
+  textureFormat: 1
+  maxTextureSize: 2048
+  textureSettings:
+    serializedVersion: 2
+    filterMode: 1
+    aniso: 1
+    mipBias: 0
+    wrapU: 1
+    wrapV: 1
+    wrapW: 1
+  nPOTScale: 0
+  lightmap: 0
+  compressionQuality: 50
+  spriteMode: 1
+  spriteExtrude: 1
+  spriteMeshType: 0
+  alignment: 0
+  spritePivot: {x: 0.5, y: 0.5}
+  spritePixelsToUnits: 100
+  spriteBorder: {x: 0, y: 0, z: 0, w: 0}
+  spriteGenerateFallbackPhysicsShape: 1
+  alphaUsage: 1
+  alphaIsTransparency: 1
+  spriteTessellationMethod: 0
+  spriteTessellationDetail: -1
+  spriteGeometrySubdivision: -1
+  textureType: 8
+  textureShape: 1
+  singleChannelComponent: 0
+  flipbookRows: 1
+  flipbookColumns: 1
+  maxTextureSizeSet: 0
+  compressionQualitySet: 0
+  textureFormatSet: 0
+  ignorePngGamma: 0
+  applyGammaDecoding: 0
+  swizzle: 50462976
+  cookieLightType: 0
+  platformSettings:
+  - serializedVersion: 4
+    buildTarget: DefaultTexturePlatform
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 2
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Standalone
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: Android
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  - serializedVersion: 4
+    buildTarget: WebGL
+    maxTextureSize: 2048
+    resizeAlgorithm: 0
+    textureFormat: -1
+    textureCompression: 1
+    compressionQuality: 50
+    crunchedCompression: 0
+    allowsAlphaSplitting: 0
+    overridden: 0
+    ignorePlatformSupport: 0
+    androidETC2FallbackOverride: 0
+    forceMaximumCompressionQuality_BC6H_BC7: 0
+  spriteSheet:
+    serializedVersion: 2
+    sprites:
+    - serializedVersion: 2
+      name: PaperTextureDark_0
+      rect:
+        serializedVersion: 2
+        x: 418
+        y: 1491
+        width: 160
+        height: 86
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e28cb150eb47213e0800000000000000
+      internalID: -2084475318040803282
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_1
+      rect:
+        serializedVersion: 2
+        x: 619
+        y: 1470
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5a9b2d66c5f5e5650800000000000000
+      internalID: 6223516585539320229
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_2
+      rect:
+        serializedVersion: 2
+        x: 691
+        y: 1409
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9aa449500486b2730800000000000000
+      internalID: 3975385720265394857
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_3
+      rect:
+        serializedVersion: 2
+        x: 47
+        y: 1359
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: dbf6881b921795980800000000000000
+      internalID: -8549677993700069443
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_4
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 1369
+        width: 7
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 3844f4cbfc8ae1ca0800000000000000
+      internalID: -6044208039713618813
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_5
+      rect:
+        serializedVersion: 2
+        x: 362
+        y: 1309
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b8ca6d600bf0bf0a0800000000000000
+      internalID: -6846861559783314293
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_6
+      rect:
+        serializedVersion: 2
+        x: 465
+        y: 1293
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 81684a094a1f2c410800000000000000
+      internalID: 1496023715344057880
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_7
+      rect:
+        serializedVersion: 2
+        x: 507
+        y: 1300
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: fef4d312c19368b40800000000000000
+      internalID: 5442099992703356911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_8
+      rect:
+        serializedVersion: 2
+        x: 370
+        y: 1260
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 034667f927788c6c0800000000000000
+      internalID: -4122896532486331344
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_9
+      rect:
+        serializedVersion: 2
+        x: 623
+        y: 1264
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 517c233476c375300800000000000000
+      internalID: 240727519294310165
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_10
+      rect:
+        serializedVersion: 2
+        x: 409
+        y: 1248
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9992e2ac4ddc07150800000000000000
+      internalID: 5868416628272540057
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_11
+      rect:
+        serializedVersion: 2
+        x: 446
+        y: 1162
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8f584caa679b1dbf0800000000000000
+      internalID: -301255780734827016
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_12
+      rect:
+        serializedVersion: 2
+        x: 313
+        y: 1101
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 303e07b8287c6a5d0800000000000000
+      internalID: -3051532333997825277
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_13
+      rect:
+        serializedVersion: 2
+        x: 410
+        y: 1071
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0e249327cf58a4d40800000000000000
+      internalID: 5569411208491647712
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_14
+      rect:
+        serializedVersion: 2
+        x: 9
+        y: 1057
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 11292563889b73fd0800000000000000
+      internalID: -2362215484854463983
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_15
+      rect:
+        serializedVersion: 2
+        x: 353
+        y: 1026
+        width: 10
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 58468a1224e7d9990800000000000000
+      internalID: -7377601792065379195
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_16
+      rect:
+        serializedVersion: 2
+        x: 408
+        y: 1013
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 0d47a2c03c148acb0800000000000000
+      internalID: -4852556292513172272
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_17
+      rect:
+        serializedVersion: 2
+        x: 431
+        y: 1002
+        width: 10
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: c81f87a9957aa2e50800000000000000
+      internalID: 6785419791872618892
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_18
+      rect:
+        serializedVersion: 2
+        x: 695
+        y: 1000
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: e5bce6b0f92405a50800000000000000
+      internalID: 6507774712409410398
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_19
+      rect:
+        serializedVersion: 2
+        x: 688
+        y: 970
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9dea74e961f45d7e0800000000000000
+      internalID: -1741398722345455911
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_20
+      rect:
+        serializedVersion: 2
+        x: 22
+        y: 948
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 282a816550935dfe0800000000000000
+      internalID: -1164962233523330430
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_21
+      rect:
+        serializedVersion: 2
+        x: 716
+        y: 915
+        width: 8
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 146574742622d1860800000000000000
+      internalID: 7502190359767111233
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_22
+      rect:
+        serializedVersion: 2
+        x: 177
+        y: 900
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 269d6477c097e9d60800000000000000
+      internalID: 7898883890902128994
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_23
+      rect:
+        serializedVersion: 2
+        x: 551
+        y: 889
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 09932cd9c75b18300800000000000000
+      internalID: 252682600936782224
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_24
+      rect:
+        serializedVersion: 2
+        x: 140
+        y: 849
+        width: 11
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 05871e4242a1fbe80800000000000000
+      internalID: -8160775257232148400
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_25
+      rect:
+        serializedVersion: 2
+        x: 706
+        y: 817
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 9da2c6bec6f972800800000000000000
+      internalID: 587613566550158041
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_26
+      rect:
+        serializedVersion: 2
+        x: 441
+        y: 802
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76231af1ac5b27720800000000000000
+      internalID: 2842534194542883431
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_27
+      rect:
+        serializedVersion: 2
+        x: 386
+        y: 774
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 86be9e048840aae80800000000000000
+      internalID: -8166709991031837848
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_28
+      rect:
+        serializedVersion: 2
+        x: 519
+        y: 778
+        width: 9
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6146cf3845cd435e0800000000000000
+      internalID: -1930676084685380586
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_29
+      rect:
+        serializedVersion: 2
+        x: 100
+        y: 763
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 956bab259c4793be0800000000000000
+      internalID: -1497036993098762663
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_30
+      rect:
+        serializedVersion: 2
+        x: 685
+        y: 741
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6fa724b32cfb33570800000000000000
+      internalID: 8445304567188585206
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_31
+      rect:
+        serializedVersion: 2
+        x: 106
+        y: 664
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 528b0c851a29c2bb0800000000000000
+      internalID: -4959427867965343707
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_32
+      rect:
+        serializedVersion: 2
+        x: 159
+        y: 649
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 38484cdeaceda6c30800000000000000
+      internalID: 4353536952960844931
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_33
+      rect:
+        serializedVersion: 2
+        x: 428
+        y: 644
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: bef7ab3eb2e0d8a80800000000000000
+      internalID: -8463092543092260885
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_34
+      rect:
+        serializedVersion: 2
+        x: 186
+        y: 602
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 719098399f5d47a30800000000000000
+      internalID: 4212226819397060887
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_35
+      rect:
+        serializedVersion: 2
+        x: 663
+        y: 575
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6854304597cabeb80800000000000000
+      internalID: -8364402245810043514
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_36
+      rect:
+        serializedVersion: 2
+        x: 83
+        y: 553
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 55662bd709e3cbf80800000000000000
+      internalID: -8089522040359197099
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_37
+      rect:
+        serializedVersion: 2
+        x: 494
+        y: 561
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 043c997429bdff500800000000000000
+      internalID: 432305510563824448
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_38
+      rect:
+        serializedVersion: 2
+        x: 527
+        y: 535
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18a6ca047d557da00800000000000000
+      internalID: 781187443363441281
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_39
+      rect:
+        serializedVersion: 2
+        x: 57
+        y: 472
+        width: 10
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: a64c72bf9a0b70ee0800000000000000
+      internalID: -1294872123736079254
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_40
+      rect:
+        serializedVersion: 2
+        x: 348
+        y: 472
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b6c65eb33c61c6400800000000000000
+      internalID: 318654701415787627
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_41
+      rect:
+        serializedVersion: 2
+        x: 456
+        y: 436
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 04096bb5584d40090800000000000000
+      internalID: -8069090963106656192
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_42
+      rect:
+        serializedVersion: 2
+        x: 470
+        y: 433
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2bbe3f4712aede980800000000000000
+      internalID: -8507886691616035918
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_43
+      rect:
+        serializedVersion: 2
+        x: 293
+        y: 404
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 89254845720ac4600800000000000000
+      internalID: 453913753239704216
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_44
+      rect:
+        serializedVersion: 2
+        x: 262
+        y: 390
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 2403cf7c6c03ce4a0800000000000000
+      internalID: -6562816926668804030
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_45
+      rect:
+        serializedVersion: 2
+        x: 196
+        y: 353
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 75dfd9f46c695e2d0800000000000000
+      internalID: -3250025777594499753
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_46
+      rect:
+        serializedVersion: 2
+        x: 330
+        y: 358
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: ecdcb57f786cf5e20800000000000000
+      internalID: 3341607735805070798
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_47
+      rect:
+        serializedVersion: 2
+        x: 455
+        y: 331
+        width: 12
+        height: 11
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 8cf767623a5c06160800000000000000
+      internalID: 7016825523958874056
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_48
+      rect:
+        serializedVersion: 2
+        x: 677
+        y: 329
+        width: 6
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 6dcf8eccb8cee7b80800000000000000
+      internalID: -8395012570189595434
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_49
+      rect:
+        serializedVersion: 2
+        x: 515
+        y: 298
+        width: 8
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 534cbdd09b32036d0800000000000000
+      internalID: -3012868873002433483
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_50
+      rect:
+        serializedVersion: 2
+        x: 127
+        y: 272
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: f97e8416d7480ff30800000000000000
+      internalID: 4607328092837963679
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_51
+      rect:
+        serializedVersion: 2
+        x: 218
+        y: 268
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b2545c22091e3a100800000000000000
+      internalID: 118186024416658731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_52
+      rect:
+        serializedVersion: 2
+        x: 243
+        y: 236
+        width: 9
+        height: 9
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 18685f799c8bbf280800000000000000
+      internalID: -9008403453647157631
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_53
+      rect:
+        serializedVersion: 2
+        x: 301
+        y: 218
+        width: 11
+        height: 10
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 234b90c1ba1d82700800000000000000
+      internalID: 515892690173932594
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_54
+      rect:
+        serializedVersion: 2
+        x: 683
+        y: 206
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 77339d0175d4b6780800000000000000
+      internalID: -8688766019741076617
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_55
+      rect:
+        serializedVersion: 2
+        x: 322
+        y: 197
+        width: 7
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: d87b14463c06b59b0800000000000000
+      internalID: -5090368561495296115
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_56
+      rect:
+        serializedVersion: 2
+        x: 657
+        y: 28
+        width: 6
+        height: 6
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: b24e45023dcab1400800000000000000
+      internalID: 296020223303410731
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_57
+      rect:
+        serializedVersion: 2
+        x: 512
+        y: 13
+        width: 8
+        height: 7
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 76696ca818faa1f70800000000000000
+      internalID: 9158825763125237351
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    - serializedVersion: 2
+      name: PaperTextureDark_58
+      rect:
+        serializedVersion: 2
+        x: 309
+        y: 0
+        width: 9
+        height: 8
+      alignment: 0
+      pivot: {x: 0, y: 0}
+      border: {x: 0, y: 0, z: 0, w: 0}
+      customData: 
+      outline: []
+      physicsShape: []
+      tessellationDetail: -1
+      bones: []
+      spriteID: 5c0ff87ec112a85e0800000000000000
+      internalID: -1906675084210212667
+      vertices: []
+      indices: 
+      edges: []
+      weights: []
+    outline: []
+    customData: 
+    physicsShape: []
+    bones: []
+    spriteID: 5e97eb03825dee720800000000000000
+    internalID: 0
+    vertices: []
+    indices: 
+    edges: []
+    weights: []
+    secondaryTextures: []
+    spriteCustomMetadata:
+      entries: []
+    nameFileIdTable:
+      PaperTextureDark_0: -2084475318040803282
+      PaperTextureDark_1: 6223516585539320229
+      PaperTextureDark_10: 5868416628272540057
+      PaperTextureDark_11: -301255780734827016
+      PaperTextureDark_12: -3051532333997825277
+      PaperTextureDark_13: 5569411208491647712
+      PaperTextureDark_14: -2362215484854463983
+      PaperTextureDark_15: -7377601792065379195
+      PaperTextureDark_16: -4852556292513172272
+      PaperTextureDark_17: 6785419791872618892
+      PaperTextureDark_18: 6507774712409410398
+      PaperTextureDark_19: -1741398722345455911
+      PaperTextureDark_2: 3975385720265394857
+      PaperTextureDark_20: -1164962233523330430
+      PaperTextureDark_21: 7502190359767111233
+      PaperTextureDark_22: 7898883890902128994
+      PaperTextureDark_23: 252682600936782224
+      PaperTextureDark_24: -8160775257232148400
+      PaperTextureDark_25: 587613566550158041
+      PaperTextureDark_26: 2842534194542883431
+      PaperTextureDark_27: -8166709991031837848
+      PaperTextureDark_28: -1930676084685380586
+      PaperTextureDark_29: -1497036993098762663
+      PaperTextureDark_3: -8549677993700069443
+      PaperTextureDark_30: 8445304567188585206
+      PaperTextureDark_31: -4959427867965343707
+      PaperTextureDark_32: 4353536952960844931
+      PaperTextureDark_33: -8463092543092260885
+      PaperTextureDark_34: 4212226819397060887
+      PaperTextureDark_35: -8364402245810043514
+      PaperTextureDark_36: -8089522040359197099
+      PaperTextureDark_37: 432305510563824448
+      PaperTextureDark_38: 781187443363441281
+      PaperTextureDark_39: -1294872123736079254
+      PaperTextureDark_4: -6044208039713618813
+      PaperTextureDark_40: 318654701415787627
+      PaperTextureDark_41: -8069090963106656192
+      PaperTextureDark_42: -8507886691616035918
+      PaperTextureDark_43: 453913753239704216
+      PaperTextureDark_44: -6562816926668804030
+      PaperTextureDark_45: -3250025777594499753
+      PaperTextureDark_46: 3341607735805070798
+      PaperTextureDark_47: 7016825523958874056
+      PaperTextureDark_48: -8395012570189595434
+      PaperTextureDark_49: -3012868873002433483
+      PaperTextureDark_5: -6846861559783314293
+      PaperTextureDark_50: 4607328092837963679
+      PaperTextureDark_51: 118186024416658731
+      PaperTextureDark_52: -9008403453647157631
+      PaperTextureDark_53: 515892690173932594
+      PaperTextureDark_54: -8688766019741076617
+      PaperTextureDark_55: -5090368561495296115
+      PaperTextureDark_56: 296020223303410731
+      PaperTextureDark_57: 9158825763125237351
+      PaperTextureDark_58: -1906675084210212667
+      PaperTextureDark_6: 1496023715344057880
+      PaperTextureDark_7: 5442099992703356911
+      PaperTextureDark_8: -4122896532486331344
+      PaperTextureDark_9: 240727519294310165
+  mipmapLimitGroupName: 
+  pSDRemoveMatte: 0
+  userData: 
+  assetBundleName: 
+  assetBundleVariant: 

@@ -24,6 +24,8 @@ namespace PukatScam.Views
         [SerializeField] private TextMeshProUGUI tapHint;
         [SerializeField] private GameObject[] onboardingCards;
         [SerializeField] private UnityEngine.UI.Button[] onboardingNextButtons;
+        [Tooltip("\"Langkau\" on each onboarding card: skip straight to Jeti Utama.")]
+        [SerializeField] private UnityEngine.UI.Button[] onboardingSkipButtons;
 
         public Screen Current { get; private set; }
 
@@ -35,6 +37,8 @@ namespace PukatScam.Views
                 int index = i;
                 if (onboardingNextButtons[i] != null) onboardingNextButtons[i].onClick.AddListener(() => NextFrom(index));
             }
+            foreach (var skip in onboardingSkipButtons)
+                if (skip != null) skip.onClick.AddListener(FinishOnboarding);
         }
 
         private void Start()

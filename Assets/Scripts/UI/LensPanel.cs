@@ -8,24 +8,34 @@ using UnityEngine;
 namespace PukatScam.Views
 {
     /// <summary>
-    /// Mod Kanta overlay: the message with each red flag underlined in red and numbered,
-    /// plus the "Tanda bahaya" list of explanations. Also used, free of charge, after a wrong answer on a scam.
+    /// Mod Kanta overlay: the message with each red flag coloured and underlined, a numbered marker on the note's
+    /// right edge level with each flag, and the "Tanda bahaya" list of explanations under the note.
+    /// Also used, free of charge, after a wrong answer on a scam.
     /// </summary>
     public class LensPanel : MonoBehaviour
     {
         [Header("Header")]
         [SerializeField] private TextMeshProUGUI subtitleText;
 
-        [Header("Message card")]
+        [Header("Message note")]
+        [SerializeField] private RectTransform note;
+        [SerializeField] private NoteLayout noteLayout;
+        [SerializeField] private UnityEngine.UI.Image channelIcon;
+        [SerializeField] private Sprite smsIcon;
+        [SerializeField] private Sprite whatsAppIcon;
+        [SerializeField] private Sprite emailIcon;
         [SerializeField] private TextMeshProUGUI senderText;
         [SerializeField] private TextMeshProUGUI metaText;
         [SerializeField] private TextMeshProUGUI bodyText;
         [SerializeField] private TextMeshProUGUI linkText;
-        [SerializeField] private float linkSpacing = 28f;
-        [Tooltip("Numbered red circles; marker i shows flag i + 1.")]
+        [Tooltip("Numbered coral circles; marker i shows flag i + 1. Children of the note, anchored to its top-right corner.")]
         [SerializeField] private RectTransform[] markers;
+        [Tooltip("Horizontal position of a marker's centre, measured from the note's right edge.")]
+        [SerializeField] private float markerOffsetX = 36f;
 
         [Header("Tanda bahaya card")]
+        [SerializeField] private RectTransform flagsCard;
+        [SerializeField] private float flagsCardGap = 60f;
         [SerializeField] private GameObject[] flagRows;
         [SerializeField] private TextMeshProUGUI[] flagRowTexts;
         [SerializeField] private TextMeshProUGUI noFlagsText;
@@ -52,7 +62,7 @@ namespace PukatScam.Views
 
         /// <summary>Shown after a wrong answer on a scam (no charge spent).</summary>
         public void ShowReview(ScamMessage message) =>
-            Show(message, "Semak semula (kanta tidak digunakan)", "SETERUSNYA");
+            Show(message, "Semak semula", "SETERUSNYA");
 
         public void Close()
         {
@@ -71,7 +81,8 @@ namespace PukatScam.Views
 
             if (subtitleText != null) subtitleText.text = subtitle;
             if (closeButtonLabel != null) closeButtonLabel.text = buttonLabel;
-            if (metaText != null) metaText.text = $"{MessageCardView.ChannelName(message.channel)}  ·  {message.timeText}";
+            if (channelIcon != null) channelIcon.sprite = MessageCardView.IconFor(message.channel, smsIcon, whatsAppIcon, emailIcon);
+            if (metaText != null) metaText.text = message.timeText;
 
             bool showFlags = message.isScam && message.redFlags != null && message.redFlags.Count > 0;
             var matches = showFlags ? RedFlagLocator.Locate(message) : new List<FlagMatch>();
@@ -85,24 +96,25 @@ namespace PukatScam.Views
             }
 
             Canvas.ForceUpdateCanvases();
+            float noteHeight = noteLayout != null ? noteLayout.Fit() : 0f;
             if (senderText != null) senderText.ForceMeshUpdate();
             if (bodyText != null) bodyText.ForceMeshUpdate();
-            if (message.HasLink && linkText != null && bodyText != null)
-            {
-                var rt = linkText.rectTransform;
-                rt.anchoredPosition = new Vector2(rt.anchoredPosition.x, -(bodyText.GetRenderedValues(true).y + linkSpacing));
-                linkText.ForceMeshUpdate();
-            }
+            if (linkText != null && linkText.gameObject.activeSelf) linkText.ForceMeshUpdate();
 
-            PlaceMarkers(message, matches);
             FillFlagList(showFlags ? message.redFlags.Select(f => f.explanation).ToList() : null);
+            if (flagsCard != null && note != null)
+            {
+                flagsCard.anchoredPosition = new Vector2(flagsCard.anchoredPosition.x,
+                    note.anchoredPosition.y - noteHeight - flagsCardGap);
+            }
+            PlaceMarkers(message, matches);
         }
 
         private static void SetField(TextMeshProUGUI text, ScamMessage message, MessageField field, List<FlagMatch> matches)
         {
             if (text == null) return;
             text.richText = true;
-            text.text = FlagMarkup.Build(RedFlagLocator.GetField(message, field), matches.Where(m => m.Field == field), Palette.Red);
+            text.text = FlagMarkup.Build(RedFlagLocator.GetField(message, field), matches.Where(m => m.Field == field), Palette.Coral);
         }
 
         private TextMeshProUGUI TextFor(MessageField field) => field switch
@@ -117,30 +129,33 @@ namespace PukatScam.Views
         {
             if (markers == null) return;
             foreach (var marker in markers) if (marker != null) marker.gameObject.SetActive(false);
+            if (note == null) return;
 
-            foreach (var m in matches)
+            var placed = new List<Vector2>();
+            foreach (var m in matches.OrderBy(m => m.Number))
             {
                 if (!m.Found || m.Number > markers.Length || markers[m.Number - 1] == null) continue;
                 var text = TextFor(m.Field);
                 if (text == null || !text.gameObject.activeInHierarchy) continue;
 
                 string plain = RedFlagLocator.GetField(message, m.Field);
-                int last = m.Start + m.Length - 1;
                 var info = text.textInfo;
-                if (last >= info.characterCount) continue;
-                var c = info.characterInfo[last];
-                if (c.character != plain[last]) continue; // character indices out of step: skip rather than misplace
+                if (m.Start >= info.characterCount) continue;
+                var c = info.characterInfo[m.Start];
+                if (c.character != plain[m.Start]) continue; // character indices out of step: skip rather than misplace
 
-                // Centre the marker in the gap left after the underlined text, on that line.
-                float gap = FlagMarkup.MarkerGapEm * c.pointSize;
-                var local = new Vector3(c.xAdvance + gap * 0.5f, (c.ascender + c.descender) * 0.5f, 0f);
+                // Level with the line the flag starts on, in the gutter right of the note.
+                var lineMid = new Vector3(c.origin, (c.ascender + c.descender) * 0.5f, 0f);
+                float y = note.InverseTransformPoint(text.rectTransform.TransformPoint(lineMid)).y;
                 var marker = markers[m.Number - 1];
-                // Size the marker to the text so it always fits in its gap (gap is 1.3 em, marker 1.05 em).
-                float diameter = Mathf.Clamp(c.pointSize * 1.05f, 28f, 52f);
-                marker.sizeDelta = new Vector2(diameter, diameter);
+                var pos = new Vector2(markerOffsetX, y);
+                // Two flags on one line: step the later marker inwards so they don't overlap.
+                while (placed.Any(p => Mathf.Abs(p.y - pos.y) < marker.sizeDelta.y * 0.8f && Mathf.Abs(p.x - pos.x) < 1f))
+                    pos.x -= marker.sizeDelta.x * 1.1f;
+                marker.anchoredPosition = pos;
                 marker.gameObject.SetActive(true);
-                marker.position = text.rectTransform.TransformPoint(local);
                 marker.SetAsLastSibling();
+                placed.Add(pos);
             }
         }
 
@@ -154,6 +169,7 @@ namespace PukatScam.Views
                 if (on && i < flagRowTexts.Length && flagRowTexts[i] != null) flagRowTexts[i].text = explanations[i];
             }
             if (noFlagsText != null) noFlagsText.gameObject.SetActive(count == 0);
+            if (flagsCard != null) UnityEngine.UI.LayoutRebuilder.ForceRebuildLayoutImmediate(flagsCard);
         }
     }
 }

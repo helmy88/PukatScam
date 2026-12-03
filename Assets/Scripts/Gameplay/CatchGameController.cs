@@ -41,6 +41,8 @@ namespace PukatScam.Gameplay
         [SerializeField] private FeedbackBanner feedback;
         [Tooltip("Hidden while paused, so the message can't be read with the tide stopped.")]
         [SerializeField] private CanvasGroup cardArea;
+        [Tooltip("Top bar, tide timer and answer buttons; hidden when the day ends.")]
+        [SerializeField] private CanvasGroup playUi;
         [SerializeField] private LensPanel lensPanel;
         [SerializeField] private DayEndPanel dayEndPanel;
 
@@ -248,7 +250,13 @@ namespace PukatScam.Gameplay
             SetAnswerInput(false);
             if (card != null) card.gameObject.SetActive(false);
             bool isNewBest = ProgressStore.RecordScore(Day.dayNumber, State.Score);
-            if (dayEndPanel != null) dayEndPanel.Show(State, ProgressStore.GetBestScore(Day.dayNumber), isNewBest);
+            // The result sheet replaces the play screen, as in the design: hide the top bar, timer and buttons.
+            if (playUi != null)
+            {
+                playUi.alpha = 0f;
+                playUi.blocksRaycasts = false;
+            }
+            if (dayEndPanel != null) dayEndPanel.Show(Day.dayNumber, State, ProgressStore.GetBestScore(Day.dayNumber), isNewBest);
             onDayOver.Invoke();
         }
 

@@ -9,9 +9,10 @@ using static PukatScam.EditorTools.UiBuild;
 namespace PukatScam.EditorTools
 {
     /// <summary>
-    /// Generates the front-end scenes:
-    /// Splash.unity (splash + 2 onboarding cards) and Jeti.unity (Jeti Utama, Pilih Hari, Taklimat Hari, Dah Terkena Scam?).
-    /// Running a build again rebuilds that scene from scratch.
+    /// Generates the front-end scenes from the Figma frames:
+    /// Splash.unity ("01 · Splash" and the two onboarding cards) and Jeti.unity ("05 · Jeti Utama", Pilih Hari,
+    /// Taklimat Hari, Dah Terkena Scam?). Running a build again rebuilds that scene from scratch.
+    /// Numbers are Figma points (390 × 844 frame); see <see cref="UiBuild"/>.
     /// </summary>
     public static class FrontEndSceneBuilder
     {
@@ -38,18 +39,18 @@ namespace PukatScam.EditorTools
             if (!BeginScene(SceneNames.Splash, out var scene)) return;
             CreateCamera();
             CreateEventSystem();
-            var canvas = CreateCanvas();
-            var frame = SafeFrame("SafeArea", canvas.transform);
+            var canvas = CreateCanvas(Palette.Sea);
+            SkyTop(canvas.transform);
 
             var controller = new GameObject("Splash").AddComponent<SplashController>();
-            var (splash, tap, hint) = BuildSplashScreen(frame);
-            var card1 = BuildOnboardingCard(frame, 1,
-                "Tangkapan = Mesej",
-                "Setiap kali Pak Mat tarik pancing, dia dapat satu mesej: SMS, WhatsApp atau e-mel.\n\nBaca setiap mesej dengan teliti sebelum air surut.",
+            var (splash, tap, hint) = BuildSplashScreen(canvas.transform);
+            var card1 = BuildOnboardingCard(canvas.transform, 1,
+                "Setiap hari, mesej\ndatang macam ikan.",
+                "SMS, WhatsApp, e-mel — ada yang betul, ada yang nak tipu kau. Tugas kau: kenal yang mana satu.",
                 "SETERUSNYA", BuildCatchIllustration);
-            var card2 = BuildOnboardingCard(frame, 2,
-                "Leret untuk memilih",
-                "Leret ke KIRI untuk LEPAS kalau mesej itu scam.\n\nLeret ke KANAN untuk SIMPAN kalau mesej itu betul.",
+            var card2 = BuildOnboardingCard(canvas.transform, 2,
+                "Leret kiri, leret kanan.",
+                "Leret ke kiri untuk lepaskan scam. Leret ke kanan untuk simpan mesej yang betul. Ragu-ragu? Tekan kanta dan periksa dulu.",
                 "MULA", BuildSwipeIllustration);
 
             Set(controller, "splashScreen", splash);
@@ -57,6 +58,7 @@ namespace PukatScam.EditorTools
             Set(controller, "tapHint", hint);
             SetArray(controller, "onboardingCards", new Object[] { card1.root, card2.root });
             SetArray(controller, "onboardingNextButtons", new Object[] { card1.next, card2.next });
+            SetArray(controller, "onboardingSkipButtons", new Object[] { card1.skip, card2.skip });
             SaveScene(scene, SceneNames.Splash);
         }
 
@@ -73,237 +75,240 @@ namespace PukatScam.EditorTools
 
             CreateCamera();
             CreateEventSystem();
-            var canvas = CreateCanvas();
-            var frame = SafeFrame("SafeArea", canvas.transform);
-            JettyStrip(frame);
+            var canvas = CreateCanvas(Palette.Paper);
+            SkyTop(canvas.transform);
+            // The jetty scene sits behind every screen; Taklimat dims it, the others cover it.
+            SceneryBuild.Build(Stage(canvas.transform, "SceneryStage"), SceneryBuild.Jeti);
 
             var controller = new GameObject("Jeti").AddComponent<JetiController>();
             Set(controller, "catalog", catalog);
-            BuildHome(frame, controller);
-            BuildPilihHari(frame, controller, catalog.days.Count);
-            BuildTaklimat(frame, controller);
-            BuildHelp(frame, controller);
+            BuildHome(canvas.transform, controller);
+            BuildPilihHari(canvas.transform, controller, catalog.days.Count);
+            BuildTaklimat(canvas.transform, controller);
+            BuildHelp(canvas.transform, controller);
             SaveScene(scene, SceneNames.Jeti);
+        }
+
+        // ======================= Shared =======================
+
+        /// <summary>Sky colour over the top half of the canvas, for screens taller than the design.</summary>
+        private static void SkyTop(Transform canvas)
+        {
+            var sky = Node("SkyTop", canvas);
+            Place(sky, new Vector2(0, 0.5f), new Vector2(1, 1), new Vector2(0.5f, 1), Vector2.zero, Vector2.zero);
+            Img(sky, Palette.Sky, null);
+        }
+
+        /// <summary>A full-screen screen root with an optional background, and the design stage inside it.</summary>
+        private static (RectTransform root, RectTransform stage) MakeScreen(Transform canvas, string name, Color? background, bool texture)
+        {
+            var root = Node(name, canvas);
+            Stretch(root);
+            if (background.HasValue) Img(root, background.Value, null).raycastTarget = true;
+            var stage = Stage(root);
+            if (texture) Pic(stage, "Texture", Art("Scene/PaperTexture"), 0, 0, FrameW, FrameH);
+            return (root, stage);
+        }
+
+        /// <summary>Round back button and a Caveat heading, as on Pilih Hari and Dah terkena scam?.</summary>
+        private static UnityEngine.UI.Button Header(RectTransform stage, string title, string subtitle)
+        {
+            var back = IconButton(stage, "BackButton", Art("Icons/IconBack"), 18, 52, 44, 24);
+            T(stage, "Title", title, TitleFont, 34, Palette.Ink, TextAlignmentOptions.MidlineLeft, 74, 46, 300, 42);
+            if (subtitle != null)
+                T(stage, "Subtitle", subtitle, BodyFont, 14, Palette.Ink.WithAlpha(0.65f), TextAlignmentOptions.TopLeft, 74, 88, 300, 20);
+            return back;
         }
 
         // ======================= Splash =======================
 
-        private static (GameObject, UnityEngine.UI.Button, TextMeshProUGUI) BuildSplashScreen(RectTransform frame)
+        private static (GameObject, UnityEngine.UI.Button, TextMeshProUGUI) BuildSplashScreen(Transform canvas)
         {
-            var root = Node("SplashScreen", frame);
-            Stretch(root);
+            var (root, stage) = MakeScreen(canvas, "SplashScreen", null, false);
 
-            // Tap anywhere: an invisible full-screen button under the decoration.
+            // Tap anywhere: an invisible full-screen button under everything else.
             var tapRt = Node("TapToStart", root);
-            Stretch(tapRt, 0, -400, 0, -400);
-            var tapImg = Img(tapRt, new Color(0, 0, 0, 0), null);
-            tapImg.raycastTarget = true;
+            Stretch(tapRt);
+            tapRt.SetAsFirstSibling();
+            Img(tapRt, new Color(0, 0, 0, 0), null).raycastTarget = true;
             var tap = tapRt.gameObject.AddComponent<UnityEngine.UI.Button>();
             tap.transition = UnityEngine.UI.Selectable.Transition.None;
 
-            JettyStrip(root);
+            SceneryBuild.Build(stage, SceneryBuild.Splash);
 
-            // A fishing line with a message note on the hook.
-            var line = Node("FishingLine", root);
-            Place(line, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(160, 400), new Vector2(6, 1020));
-            Img(line, Palette.Paper.WithAlpha(0.7f), null);
-            var note = Node("Note", root);
-            PlaceTop(note, 600, 260, 180);
-            note.anchoredPosition = new Vector2(160, -600);
-            note.localRotation = Quaternion.Euler(0, 0, -6f);
-            Panel(note, Palette.Paper);
-            for (int i = 0; i < 3; i++)
-            {
-                var bar = Node($"Line{i + 1}", note);
-                Place(bar, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(30, -40 - i * 40), new Vector2(i == 2 ? 120 : 200, 16));
-                Rounded(Img(bar, Palette.Sand, RoundedSprite), 0.5f);
-            }
+            var title = T(stage, "Title", "Pukat Scam", TitleFont, 82, Palette.Ink, TextAlignmentOptions.Center, 0, 0, 0, 0);
+            FigC(title.rectTransform, 22, 122, 346, 104, 4f);
+            title.textWrappingMode = TextWrappingModes.NoWrap;
+            Pic(stage, "TitleUnderline", Art("Scene/TitleUnderline"), 58, 214, 250, 18);
+            T(stage, "Tagline", "Pancing mesej. Lepaskan scam.", BodyFont, 22, Palette.Ink.WithAlpha(0.8f), TextAlignmentOptions.TopLeft, 62, 244, 300, 30);
 
-            var title = Text(root, "Title", "Pukat Scam", 150, Palette.Paper, FontStyles.Bold, TextAlignmentOptions.Center);
-            PlaceTop(title.rectTransform, 1000, 1000, 180);
-            var tagline = Text(root, "Tagline", "Pancing mesej. Lepaskan scam.", 50, Palette.Sand, FontStyles.Normal, TextAlignmentOptions.Center);
-            PlaceTop(tagline.rectTransform, 1190, 1000, 70);
+            // "Tekan untuk mula" pill.
+            var pill = Card(stage, "TapPill", Palette.Paper, 29.5f, 73, 756, 245, 59, 3, 4, 0.3f);
+            Pic(pill, "HandIcon", Art("Icons/IconHand"), 22, 16.5f, 26, 26);
+            var hint = T(pill, "TapHint", "Tekan untuk mula", TitleFont, 28, Palette.Ink, TextAlignmentOptions.MidlineLeft, 58, 8, 180, 42);
+            hint.textWrappingMode = TextWrappingModes.NoWrap;
 
-            var hint = Text(root, "TapHint", "Tekan untuk mula", 46, Palette.Ink, FontStyles.Bold, TextAlignmentOptions.Center);
-            Place(hint.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 170), new Vector2(0, 70));
+            T(stage, "Version", $"v{PlayerSettings.bundleVersion} · prototaip untuk kelas", BodyFont, 13, Palette.Paper.WithAlpha(0.75f),
+                TextAlignmentOptions.Center, 0, 816, FrameW, 18);
 
             return (root.gameObject, tap, hint);
         }
 
-        private delegate void Illustration(RectTransform area);
+        private delegate void Illustration(RectTransform stage);
 
-        private static (GameObject root, UnityEngine.UI.Button next) BuildOnboardingCard(
-            RectTransform frame, int step, string title, string body, string nextLabel, Illustration drawIllustration)
+        private static (GameObject root, UnityEngine.UI.Button next, UnityEngine.UI.Button skip) BuildOnboardingCard(
+            Transform canvas, int step, string title, string body, string nextLabel, Illustration drawIllustration)
         {
-            var root = Node($"Onboarding{step}", frame);
-            Stretch(root);
+            var (root, stage) = MakeScreen(canvas, $"Onboarding{step}", Palette.Sky, true);
+            drawIllustration(stage);
 
-            var stepText = Text(root, "Step", $"{step} / 2", 40, Palette.Sand, FontStyles.Bold, TextAlignmentOptions.Center);
-            PlaceTop(stepText.rectTransform, 90, 600, 60);
+            // Title from the top of the copy area; the body follows one or two title lines.
+            var t = T(stage, "Title", title, TitleFont, 41, Palette.Ink, TextAlignmentOptions.TopLeft, 30, 560, 340, 100);
+            t.lineSpacing = -12;
+            bool twoLineTitle = title.Contains("\n");
+            T(stage, "Body", body, BodyFont, 20, Palette.Ink, TextAlignmentOptions.TopLeft, 28, twoLineTitle ? 658 : 618, 334, 84);
 
-            var card = Node("Card", root);
-            PlaceTop(card, 190, 940, 1300);
-            Panel(card, Palette.Paper);
+            // Page dots: the current page is a coral dash.
+            float dotX = 28;
+            for (int i = 0; i < 2; i++)
+            {
+                bool on = i == step - 1;
+                float w = on ? 26 : 8;
+                Box(stage, $"Dot{i + 1}", on ? Palette.Coral : Palette.Ink.WithAlpha(0.2f), 4, dotX, 740, w, 8);
+                dotX += w + 6;
+            }
 
-            var titleText = Text(card, "Title", title, 72, Palette.Ink, FontStyles.Bold, TextAlignmentOptions.Center);
-            PlaceTop(titleText.rectTransform, 70, 860, 100);
-
-            var art = Node("Illustration", card);
-            PlaceTop(art, 220, 860, 560);
-            drawIllustration(art);
-
-            var bodyText = Text(card, "Body", body, 48, Palette.Ink, FontStyles.Normal, TextAlignmentOptions.Top);
-            PlaceTop(bodyText.rectTransform, 840, 820, 620);
-            bodyText.lineSpacing = 10;
-
-            var next = MakeButton(root, "NextButton", nextLabel, Palette.Sand, Palette.Ink, 52);
-            Place(next.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 150), new Vector2(640, 160));
+            var skip = TextButton(stage, "SkipButton", "Langkau", 17, Palette.Ink.WithAlpha(0.65f), TextAlignmentOptions.MidlineLeft, 30, 780, 100, 32);
+            var next = SignButton(stage, "NextButton", nextLabel, Tone.Coral, 182, 770, 197);
 
             root.gameObject.SetActive(false);
-            return (root.gameObject, next);
+            return (root.gameObject, next, skip);
         }
 
-        /// <summary>Card 1: a fishing line bringing up a message card.</summary>
-        private static void BuildCatchIllustration(RectTransform area)
+        /// <summary>Card 1: a message on a line hanging from the top, the sea underneath.</summary>
+        private static void BuildCatchIllustration(RectTransform stage)
         {
-            var water = Node("Water", area);
-            Stretch(water);
-            Panel(water, Palette.Sea);
+            Box(stage, "Sea", Palette.Sea, 0, 0, 472, FrameW, 74);
+            var wave = Art("Scene/Wave");
+            Pic(stage, "Wave1", wave, 20, 492, 40, 12);
+            Pic(stage, "Wave2", wave, 284, 488, 40, 12);
+            Box(stage, "Line", Palette.Ink, 0, 199, 0, 1.5f, 165);
 
-            var line = Node("Line", area);
-            Place(line, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(6, 150));
-            Img(line, Palette.Paper, null);
+            var note = SceneryBuild.BuildNote(stage, "Note", 52, 162, 305, 172, -3f, 0f);
+            SceneryBuild.FillNote(note, Art("Icons/IconPhone"), "+60 11-0000 4471", "10:42 pg",
+                "POS LAJU: Bungkusan anda TERTAHAN. Bayar caj RM1.50 dalam 24 jam:", "poslaju-my.delivery-cek.com");
+            note.Link.rectTransform.anchoredPosition = new Vector2(note.Link.rectTransform.anchoredPosition.x, -132 * K);
+        }
 
-            var msg = Node("Message", area);
-            PlaceTop(msg, 150, 560, 300);
-            msg.localRotation = Quaternion.Euler(0, 0, -3f);
-            Panel(msg, Palette.Paper);
-            var icon = Node("Icon", msg);
-            Place(icon, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(36, -36), new Vector2(90, 90));
-            Img(icon, Palette.Brown, CircleSprite);
-            var iconText = Text(icon, "Label", "SMS", 26, Palette.Paper, FontStyles.Bold, TextAlignmentOptions.Center);
-            Stretch(iconText.rectTransform);
-            for (int i = 0; i < 3; i++)
+        /// <summary>Card 2: LEPAS = scam to the left, SIMPAN = betul to the right, a hand in the middle.</summary>
+        private static void BuildSwipeIllustration(RectTransform stage)
+        {
+            var lepas = T(stage, "LepasLabel", "LEPAS = scam", TitleFont, 30, Palette.Coral, TextAlignmentOptions.MidlineLeft, 0, 0, 0, 0);
+            FigC(lepas.rectTransform, 14, 70, 190, 40, 5f);
+            Pic(stage, "ArrowLeft", Art("Scene/ArrowLeft"), 10, 110, 120, 70);
+
+            var note = SceneryBuild.BuildNote(stage, "Note", 68, 200, 252, 168, 2f, 0f);
+            SceneryBuild.FillNote(note, Art("Icons/IconChat"), "+60 17-0000 0931", "9:15 pg",
+                "Mak, ni adik. Nombor baru. Tolong bank in RM350 dulu, urgent sgt!", null);
+
+            Pic(stage, "Hand", Art("Scene/SwipeHand"), 146, 420, 58, 58);
+            Pic(stage, "ArrowRight", Art("Scene/ArrowRight"), 266, 420, 120, 70);
+            var simpan = T(stage, "SimpanLabel", "SIMPAN = betul", TitleFont, 30, Palette.Wood, TextAlignmentOptions.MidlineRight, 0, 0, 0, 0);
+            FigC(simpan.rectTransform, 186, 480, 196, 40, -5f);
+        }
+
+        // ======================= Jeti Utama =======================
+
+        private static void BuildHome(Transform canvas, JetiController controller)
+        {
+            var (home, stage) = MakeScreen(canvas, "JetiUtama", null, false);
+
+            // Player pill (top left) and the help pill (top right).
+            var pill = Card(stage, "PlayerPill", Palette.Paper, 26, 18, 50, 168, 52, 3, 4, 0.25f);
+            Box(pill, "Avatar", Palette.Tan, 20, 6, 6, 40, 40);
+            Pic(pill, "Hat", Art("UI/HatAvatar"), 10, 18, 32, 17);
+            T(pill, "Name", "Jeti Utama", TitleFont, 26, Palette.Ink, TextAlignmentOptions.MidlineLeft, 54, 6, 110, 40)
+                .textWrappingMode = TextWrappingModes.NoWrap;
+
+            var help = Card(stage, "HelpButton", Palette.Paper, 20, 214, 56, 158, 40, 3, 4, 0.25f);
+            Pic(help, "Icon", Art("Icons/IconPhone"), 14, 11, 18, 18);
+            T(help, "Label", "Dah terkena scam?", BodyFont, 16, Palette.Coral, TextAlignmentOptions.MidlineLeft, 38, 0, 116, 40)
+                .textWrappingMode = TextWrappingModes.NoWrap;
+            var helpButton = AsButton(help);
+
+            // Bottom panel: what to do today, and the way in.
+            var shadow = Box(stage, "PanelShadow", Palette.Shadow.WithAlpha(0.12f), 26, 0, 534, FrameW, 260);
+            shadow.raycastTarget = false;
+            Box(stage, "Panel", Palette.Paper, 26, 0, 538, FrameW, 260);
+            T(stage, "PanelTitle", "Sedia memancing?", TitleFont, 28, Palette.Ink, TextAlignmentOptions.TopLeft, 22, 556, 346, 36);
+            T(stage, "PanelBody", "Pilih hari, baca setiap mesej, dan lepaskan scam sebelum air surut.", BodyFont, 19,
+                Palette.Ink.WithAlpha(0.85f), TextAlignmentOptions.TopLeft, 22, 598, 346, 52);
+            var main = SignButton(stage, "MainButton", "MULA MEMANCING", Tone.Coral, 22, 670, 346);
+
+            // Tab bar. Only Jeti works for now; the rest are "Akan datang".
+            Box(stage, "TabBar", Palette.Paper, 0, 0, 756, FrameW, 88 + 300);
+            Box(stage, "TabBarLine", Palette.Ink.WithAlpha(0.12f), 0, 0, 756, FrameW, 2);
+            (string label, string icon)[] tabs = { ("Jeti", "IconHome"), ("Ensiklopedia", "IconBook"), ("Profil", "IconUser"), ("Tetapan", "IconGear") };
+            float tabW = (FrameW - 52) / tabs.Length;
+            for (int i = 0; i < tabs.Length; i++)
             {
-                var bar = Node($"Line{i + 1}", msg);
-                Place(bar, new Vector2(0, 1), new Vector2(0, 1), new Vector2(0, 1), new Vector2(150 - (i > 0 ? 114 : 0), -50 - i * 70 - (i > 0 ? 40 : 0)), new Vector2(i == 0 ? 300 : (i == 1 ? 480 : 360), 22));
-                Rounded(Img(bar, Palette.Sand, RoundedSprite), 0.5f);
+                bool active = i == 0;
+                var tab = Node($"Tab{tabs[i].label}", stage);
+                Fig(tab, 26 + i * tabW, 766, tabW, 70);
+                var icon = Pic(tab, "Icon", Art($"Icons/{tabs[i].icon}"), tabW / 2 - 13, 2, 26, 26);
+                if (!active) icon.color = new Color(1, 1, 1, 0.55f);
+                if (active)
+                    T(tab, "Label", tabs[i].label, TitleFont, 20, Palette.Coral, TextAlignmentOptions.Top, 0, 30, tabW, 26);
+                else
+                {
+                    T(tab, "Label", tabs[i].label, BodyFont, 15, Palette.Ink.WithAlpha(0.55f), TextAlignmentOptions.Top, 0, 31, tabW, 20)
+                        .textWrappingMode = TextWrappingModes.NoWrap;
+                    T(tab, "Soon", "Akan datang", BodyFont, 11, Palette.Ink.WithAlpha(0.45f), TextAlignmentOptions.Top, 0, 50, tabW, 16);
+                }
             }
-        }
-
-        /// <summary>Card 2: LEPAS on the left, SIMPAN on the right, a card in the middle.</summary>
-        private static void BuildSwipeIllustration(RectTransform area)
-        {
-            var msg = Node("Message", area);
-            Place(msg, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0, 30), new Vector2(300, 400));
-            Panel(msg, Palette.Sand);
-            for (int i = 0; i < 4; i++)
-            {
-                var bar = Node($"Line{i + 1}", msg);
-                Place(bar, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0, -60 - i * 70), new Vector2(i == 3 ? 140 : 220, 22));
-                Rounded(Img(bar, Palette.Paper, RoundedSprite), 0.5f);
-            }
-
-            Chip(area, "LepasChip", "« LEPAS", Palette.Red, new Vector2(0, 0.5f), new Vector2(0, 0.5f), new Vector2(0, -230));
-            Chip(area, "SimpanChip", "SIMPAN »", Palette.Brown, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(0, -230));
-        }
-
-        private static void Chip(RectTransform parent, string name, string label, Color color, Vector2 anchor, Vector2 pivot, Vector2 pos)
-        {
-            var chip = Node(name, parent);
-            Place(chip, anchor, anchor, pivot, pos, new Vector2(270, 100));
-            Rounded(Img(chip, color, RoundedSprite), 0.2f);
-            var t = Text(chip, "Label", label, 44, Palette.Paper, FontStyles.Bold, TextAlignmentOptions.Center);
-            Stretch(t.rectTransform);
-        }
-
-        // ======================= Jeti =======================
-
-        private static void JettyStrip(RectTransform parent)
-        {
-            var strip = Node("Jetty", parent);
-            Place(strip, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, -400), new Vector2(0, 700));
-            Img(strip, Palette.Sand, null);
-            for (int i = 1; i < 6; i++)
-            {
-                var plank = Node($"Plank{i}", strip);
-                Place(plank, new Vector2(0, 0), new Vector2(0, 1), new Vector2(0.5f, 0.5f), new Vector2(i * 180, 0), new Vector2(6, 0));
-                Img(plank, Palette.Brown.WithAlpha(0.25f), null);
-            }
-        }
-
-        private static RectTransform MakeScreen(RectTransform frame, string name, string title, string subtitle)
-        {
-            var root = Node(name, frame);
-            Stretch(root);
-            var t = Text(root, "Title", title, 84, Palette.Paper, FontStyles.Bold, TextAlignmentOptions.Center);
-            PlaceTop(t.rectTransform, 110, 1000, 110);
-            if (subtitle != null)
-            {
-                var s = Text(root, "Subtitle", subtitle, 42, Palette.Sand, FontStyles.Normal, TextAlignmentOptions.Center);
-                PlaceTop(s.rectTransform, 230, 1000, 60);
-            }
-            return root;
-        }
-
-        private static UnityEngine.UI.Button BackButton(RectTransform screen, string name = "BackButton")
-        {
-            var back = MakeButton(screen, name, "KEMBALI", Palette.Paper, Palette.Ink, 46);
-            Place(back.transform as RectTransform, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0, 110), new Vector2(560, 140));
-            return back;
-        }
-
-        private static void BuildHome(RectTransform frame, JetiController controller)
-        {
-            var home = MakeScreen(frame, "JetiUtama", "Pukat Scam", "Jeti Utama");
-
-            var main = MakeButton(home, "MainButton", "MAIN", Palette.Sand, Palette.Brown, 76);
-            PlaceTop(main.transform as RectTransform, 480, 780, 200);
-
-            string[] soon = { "Ensiklopedia", "Profil", "Tetapan" };
-            for (int i = 0; i < soon.Length; i++)
-            {
-                var b = MakeButton(home, $"{soon[i]}Button", soon[i], Palette.Paper, Palette.Ink, 48);
-                var rt = (RectTransform)b.transform;
-                PlaceTop(rt, 740 + i * 190, 780, 160);
-                var label = rt.Find("Label") as RectTransform;
-                Stretch(label, 0, 50, 0, 0);
-                var caption = Text(rt, "Caption", "Akan datang", 30, Palette.InkSoft, FontStyles.Italic, TextAlignmentOptions.Center);
-                Place(caption.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0.5f, 0), new Vector2(0, 22), new Vector2(0, 44));
-                b.interactable = false; // placeholder until built
-                rt.gameObject.AddComponent<CanvasGroup>().alpha = 0.7f;
-            }
-
-            var help = MakeButton(home, "HelpButton", "Dah Terkena Scam?", Palette.Red, Palette.Paper, 50);
-            PlaceTop(help.transform as RectTransform, 1380, 780, 150);
 
             Set(controller, "homeScreen", home.gameObject);
             Set(controller, "mainButton", main);
-            Set(controller, "helpButton", help);
+            Set(controller, "helpButton", helpButton);
         }
 
-        private static void BuildPilihHari(RectTransform frame, JetiController controller, int dayCount)
+        /// <summary>Makes a card (with a Face child) clickable.</summary>
+        private static UnityEngine.UI.Button AsButton(RectTransform card)
         {
-            var screen = MakeScreen(frame, "PilihHari", "Pilih Hari", null);
+            var face = card.Find("Face").GetComponent<UnityEngine.UI.Image>();
+            face.raycastTarget = true;
+            var button = card.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = face;
+            button.colors = Tints();
+            return button;
+        }
+
+        // ======================= Pilih Hari =======================
+
+        private static void BuildPilihHari(Transform canvas, JetiController controller, int dayCount)
+        {
+            var (screen, stage) = MakeScreen(canvas, "PilihHari", Palette.Sky, true);
+            var back = Header(stage, "Pilih Hari", "Satu hari, 10 tangkapan");
 
             var slots = new Object[dayCount];
             for (int i = 0; i < dayCount; i++)
             {
-                var slot = Node($"Day{i + 1}", screen);
-                PlaceTop(slot, 340 + i * 200, 900, 170);
-                var bg = Panel(slot, Palette.Paper);
-                bg.raycastTarget = true;
-                var button = slot.gameObject.AddComponent<UnityEngine.UI.Button>();
-                button.targetGraphic = bg;
-                button.colors = Tints();
+                var slot = Card(stage, $"Day{i + 1}", Palette.Paper, 8, 24, 130 + i * 96, 342, 80, 3, 5, 0.22f);
+                var button = AsButton(slot);
                 slot.gameObject.AddComponent<CanvasGroup>();
 
-                var title = Text(slot, "Title", $"Hari {i + 1}", 54, Palette.Ink, FontStyles.Bold, TextAlignmentOptions.Left);
-                Place(title.rectTransform, new Vector2(0, 1), new Vector2(1, 1), new Vector2(0, 1), new Vector2(50, -24), new Vector2(-180, 66));
-                var detail = Text(slot, "Detail", "Kuala Sepetang", 36, Palette.InkSoft, FontStyles.Normal, TextAlignmentOptions.Left);
-                Place(detail.rectTransform, new Vector2(0, 0), new Vector2(1, 0), new Vector2(0, 0), new Vector2(50, 22), new Vector2(-180, 52));
+                // Numbered buoy, like the stops on the design's map.
+                var ring = Box(slot, "NumberRing", Palette.Ink, 26, 14, 14, 52, 52).rectTransform;
+                var face = Node("Face", ring);
+                Stretch(face, 2.5f * K, 2.5f * K, 2.5f * K, 2.5f * K);
+                Rounded(face, Palette.Sky, 23.5f);
+                var number = Label(ring, "Number", (i + 1).ToString(), TitleFont, 28, Palette.Ink, TextAlignmentOptions.Center);
+                Stretch(number.rectTransform);
 
-                var lockIcon = Padlock(slot);
+                var title = T(slot, "Title", $"Hari {i + 1}", TitleFont, 28, Palette.Ink, TextAlignmentOptions.TopLeft, 80, 10, 200, 34);
+                var detail = T(slot, "Detail", "Kuala Sepetang", BodyFont, 16, Palette.Ink.WithAlpha(0.65f), TextAlignmentOptions.TopLeft, 80, 46, 220, 22);
+                detail.textWrappingMode = TextWrappingModes.NoWrap;
+                var lockIcon = Pic(slot, "Lock", Art("Icons/IconLock"), 298, 28, 24, 24).gameObject;
 
                 var view = slot.gameObject.AddComponent<DaySlotView>();
                 Set(view, "button", button);
@@ -313,57 +318,39 @@ namespace PukatScam.EditorTools
                 slots[i] = view;
             }
 
-            var back = BackButton(screen);
             Set(controller, "pilihHariScreen", screen.gameObject);
             SetArray(controller, "daySlots", slots);
             Set(controller, "pilihHariBackButton", back);
             screen.gameObject.SetActive(false);
         }
 
-        /// <summary>A simple padlock: a ring above a rounded body.</summary>
-        private static GameObject Padlock(RectTransform parent)
+        // ======================= Taklimat Hari =======================
+
+        private static void BuildTaklimat(Transform canvas, JetiController controller)
         {
-            var root = Node("Lock", parent);
-            Place(root, new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(1, 0.5f), new Vector2(-60, 0), new Vector2(70, 90));
-            var ring = Node("Shackle", root);
-            Place(ring, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), Vector2.zero, new Vector2(50, 50));
-            Img(ring, Palette.Brown, CircleSprite);
-            var hole = Node("Hole", ring);
-            Place(hole, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), Vector2.zero, new Vector2(30, 30));
-            Img(hole, Palette.Paper, CircleSprite);
-            var body = Node("Body", root);
-            Place(body, new Vector2(0.5f, 0), new Vector2(0.5f, 0), new Vector2(0.5f, 0), Vector2.zero, new Vector2(70, 58));
-            Rounded(Img(body, Palette.Brown, RoundedSprite), 0.3f);
-            return root.gameObject;
-        }
+            var (screen, stage) = MakeScreen(canvas, "TaklimatHari", Palette.Dim, false);
 
-        private static void BuildTaklimat(RectTransform frame, JetiController controller)
-        {
-            var screen = Node("TaklimatHari", frame);
-            Stretch(screen);
-            var title = Text(screen, "Title", "Taklimat Hari 1", 80, Palette.Paper, FontStyles.Bold, TextAlignmentOptions.Center);
-            PlaceTop(title.rectTransform, 110, 1000, 110);
+            var sheet = Card(stage, "Sheet", Palette.Paper, 8, 25, 110, 340, 520, 4, 6, 0.25f);
+            Box(sheet, "Clip", Palette.WoodDark, 5, 130, -10, 80, 22);
 
-            var card = Node("Card", screen);
-            PlaceTop(card, 280, 940, 820);
-            Panel(card, Palette.Paper);
+            var location = T(sheet, "Location", "Kuala Sepetang", BodyFont, 15, Palette.Ink.WithAlpha(0.55f), TextAlignmentOptions.TopLeft, 24, 36, 292, 22);
+            var title = T(sheet, "Title", "Taklimat Hari 1", TitleFont, 44, Palette.Ink, TextAlignmentOptions.TopLeft, 24, 58, 292, 54);
+            title.textWrappingMode = TextWrappingModes.NoWrap;
 
-            var locCaption = Text(card, "LocationCaption", "Lokasi", 34, Palette.InkSoft, FontStyles.Normal, TextAlignmentOptions.Center);
-            PlaceTop(locCaption.rectTransform, 60, 860, 50);
-            var location = Text(card, "Location", "Kuala Sepetang", 64, Palette.Ink, FontStyles.Bold, TextAlignmentOptions.Center);
-            PlaceTop(location.rectTransform, 115, 860, 90);
+            var tip = Box(sheet, "TipBox", Palette.Tan, 8, 24, 124, 292, 112).rectTransform;
+            T(tip, "Heading", "Pak Mat kata:", TitleFont, 22, Palette.Coral, TextAlignmentOptions.TopLeft, 14, 10, 264, 28);
+            T(tip, "Text", "\"Baca setiap mesej dengan teliti sebelum air surut. Salah jawab, hilang satu umpan.\"",
+                BodyFont, 16, Palette.Ink, TextAlignmentOptions.TopLeft, 14, 40, 264, 64);
 
-            var catches = StatTile(card, "Catches", 0, "10 tangkapan");
-            var bait = StatTile(card, "Bait", 1, "3 umpan");
-            var lens = StatTile(card, "Lens", 2, "2 kanta");
+            T(sheet, "TodayHeading", "Hari ini", TitleFont, 26, Palette.Ink, TextAlignmentOptions.TopLeft, 24, 250, 292, 32);
+            float tileW = (292 - 20) / 3f;
+            var catches = StatTile(sheet, "Catches", 24, 290, tileW, "10\ntangkapan");
+            var bait = StatTile(sheet, "Bait", 24 + tileW + 10, 290, tileW, "3\numpan");
+            var lens = StatTile(sheet, "Lens", 24 + 2 * (tileW + 10), 290, tileW, "2\nkanta");
 
-            var tip = Text(card, "Tip", "Baca setiap mesej dengan teliti sebelum air surut. Salah jawab, hilang satu umpan.",
-                40, Palette.Ink, FontStyles.Normal, TextAlignmentOptions.Top);
-            PlaceTop(tip.rectTransform, 600, 820, 160);
-
-            var start = MakeButton(screen, "StartButton", "MULA", Palette.Sand, Palette.Brown, 64);
-            PlaceTop(start.transform as RectTransform, 1180, 640, 170); // under the card, above the jetty
-            var back = BackButton(screen);
+            var start = SignButton(sheet, "StartButton", "MULA", Tone.Coral, 24, 400, 292);
+            var back = TextButton(sheet, "BackButton", "Kembali ke Pilih Hari", 16, Palette.Ink.WithAlpha(0.55f),
+                TextAlignmentOptions.Center, 24, 474, 292, 30);
 
             Set(controller, "taklimatScreen", screen.gameObject);
             Set(controller, "briefingTitle", title);
@@ -376,32 +363,50 @@ namespace PukatScam.EditorTools
             screen.gameObject.SetActive(false);
         }
 
-        /// <summary>One of three sand tiles in a row on the briefing card; the text is "N label".</summary>
-        private static TextMeshProUGUI StatTile(RectTransform card, string name, int column, string text)
+        /// <summary>A tan tile with a number over its label ("10" / "tangkapan").</summary>
+        private static TextMeshProUGUI StatTile(RectTransform parent, string name, float x, float y, float w, string text)
         {
-            var tile = Node(name, card);
-            Place(tile, new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2(0.5f, 1), new Vector2((column - 1) * 280, -260), new Vector2(250, 260));
-            Panel(tile, Palette.Sand);
-            var t = Text(tile, "Text", text, 44, Palette.Ink, FontStyles.Bold, TextAlignmentOptions.Center);
-            Stretch(t.rectTransform, 14, 14, 14, 14);
-            t.enableAutoSizing = true;
-            t.fontSizeMin = 30;
-            t.fontSizeMax = 44;
+            var tile = Box(parent, name, Palette.Tan, 8, x, y, w, 84).rectTransform;
+            var t = Label(tile, "Text", text, TitleFont, 22, Palette.Ink, TextAlignmentOptions.Center);
+            Stretch(t.rectTransform, 4 * K, 4 * K, 4 * K, 4 * K);
+            t.lineSpacing = -20;
             return t;
         }
 
-        private static void BuildHelp(RectTransform frame, JetiController controller)
+        // ======================= Dah terkena scam? =======================
+
+        private static void BuildHelp(Transform canvas, JetiController controller)
         {
-            var screen = MakeScreen(frame, "DahTerkenaScam", "Dah Terkena Scam?", "Jangan panik. Buat langkah ini segera:");
+            var (screen, stage) = MakeScreen(canvas, "DahTerkenaScam", Palette.Sky, true);
+            var back = Header(stage, "Dah terkena scam?", "Ini maklumat sebenar, bukan permainan");
 
-            var card = Node("Card", screen);
-            PlaceTop(card, 340, 940, 680);
-            Panel(card, Palette.Paper);
-            NumberedRow(card, "Step1", 1, "Hubungi bank anda segera untuk sekat akaun", 60, 160, 44);
-            NumberedRow(card, "Step2", 2, "Hubungi NSRC di talian 997", 260, 160, 44);
-            NumberedRow(card, "Step3", 3, "Buat laporan polis", 460, 160, 44);
+            // NSRC first: the faster the call, the better the chance the money is stopped.
+            var nsrc = Card(stage, "NsrcCard", Palette.Coral, 8, 20, 120, 350, 150, 4, 6, 0.25f);
+            Pic(nsrc, "Icon", Art("Icons/IconPhone"), 20, 22, 22, 22).color = Palette.Paper;
+            T(nsrc, "Heading", "NSRC 997", SignFont, 24, Palette.Paper, TextAlignmentOptions.MidlineLeft, 50, 16, 280, 34);
+            T(nsrc, "Text", "Pusat Respons Scam Kebangsaan. Telefon 997 secepat mungkin — lagi cepat, lagi besar peluang duit dapat disekat.",
+                BodyFont, 16, Palette.Paper, TextAlignmentOptions.TopLeft, 20, 60, 310, 80);
 
-            var back = BackButton(screen);
+            var steps = Card(stage, "StepsCard", Palette.Paper, 8, 20, 296, 350, 300, 4, 6, 0.22f);
+            T(steps, "Heading", "Lepas tu, buat ni:", TitleFont, 26, Palette.Ink, TextAlignmentOptions.TopLeft, 20, 18, 310, 34);
+            string[] lines =
+            {
+                "Hubungi bank anda segera untuk sekat kad atau akaun.",
+                "Semak nombor atau akaun penerima di Semak Mule PDRM.",
+                "Buat laporan polis di balai berdekatan.",
+                "Tukar kata laluan dan hidupkan 2FA."
+            };
+            for (int i = 0; i < lines.Length; i++)
+            {
+                float y = 66 + i * 56;
+                var circle = NumberCircle(steps, $"Step{i + 1}Number", i + 1, 24, 16, Palette.Ink);
+                Fig(circle, 20, y, 24, 24);
+                T(steps, $"Step{i + 1}", lines[i], BodyFont, 16, Palette.Ink, TextAlignmentOptions.TopLeft, 56, y + 1, 276, 46);
+            }
+
+            T(stage, "Footer", "Jangan malu. Scammer menipu ramai orang — yang penting, bertindak cepat.", BodyFont, 14,
+                Palette.Ink.WithAlpha(0.6f), TextAlignmentOptions.Top, 40, 760, 310, 44);
+
             Set(controller, "helpScreen", screen.gameObject);
             Set(controller, "helpBackButton", back);
             screen.gameObject.SetActive(false);

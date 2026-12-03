@@ -48,6 +48,12 @@ namespace PukatScam.Gameplay
         public int Score { get; private set; }
         public int CorrectCount { get; private set; }
         public int AnsweredCount { get; private set; }
+        /// <summary>Scams correctly released (Lepas).</summary>
+        public int ScamsReleased { get; private set; }
+        /// <summary>Genuine messages correctly kept (Simpan).</summary>
+        public int GenuineKept { get; private set; }
+        /// <summary>Wrong answers, timeouts included.</summary>
+        public int MistakeCount => AnsweredCount - CorrectCount;
         /// <summary>Mod Kanta charges left this Hari.</summary>
         public int LensUsesLeft { get; private set; } = LensUsesPerDay;
 
@@ -97,6 +103,8 @@ namespace PukatScam.Gameplay
             if (correct)
             {
                 CorrectCount++;
+                if (wasScam) ScamsReleased++;
+                else GenuineKept++;
                 Score += PointsPerCorrect;
                 return new AnswerResult(true, timedOut, wasScam, PointsPerCorrect, 0);
             }

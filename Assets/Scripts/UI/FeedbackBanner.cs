@@ -5,10 +5,11 @@ using UnityEngine;
 
 namespace PukatScam.Views
 {
-    /// <summary>Short "Tepat!" / "Alamak!" message after each answer.</summary>
+    /// <summary>Short "TEPAT!" / "ALAMAK!" stamp after each answer.</summary>
     [RequireComponent(typeof(CanvasGroup))]
     public class FeedbackBanner : MonoBehaviour
     {
+        [Tooltip("The stamp's border; tinted sea for correct, coral for wrong.")]
         [SerializeField] private UnityEngine.UI.Image background;
         [SerializeField] private TextMeshProUGUI titleText;
         [SerializeField] private TextMeshProUGUI detailText;
@@ -28,14 +29,13 @@ namespace PukatScam.Views
         {
             if (result.IsCorrect)
             {
-                // Paper card on the sea, so it stands out from the background.
-                Set("Tepat!", $"+{result.ScoreDelta} mata", Palette.Paper, Palette.Sea, Palette.Ink);
+                Set("TEPAT!", $"+{result.ScoreDelta} mata", Palette.Sea, Palette.Sea, Palette.Ink);
             }
             else
             {
                 string what = result.WasScam ? "Itu mesej SCAM." : "Itu mesej BETUL.";
                 string lead = result.TimedOut ? "Air dah surut! " : string.Empty;
-                Set("Alamak!", $"{lead}{what}\n-1 umpan", Palette.Red, Palette.Paper, Palette.Paper);
+                Set("ALAMAK!", $"{lead}{what}\n-1 umpan", Palette.Coral, Palette.Coral, Palette.Ink);
             }
 
             if (_pop != null) StopCoroutine(_pop);

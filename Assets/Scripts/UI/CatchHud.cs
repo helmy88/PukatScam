@@ -3,7 +3,7 @@ using UnityEngine;
 
 namespace PukatScam.Views
 {
-    /// <summary>Top bar (Hari, location, catch counter, Umpan dots) and the Air surut tide bar.</summary>
+    /// <summary>Top bar (location, Hari, catch counter, Umpan dots) and the Air surut rope timer.</summary>
     public class CatchHud : MonoBehaviour
     {
         [SerializeField] private TextMeshProUGUI dayText;
@@ -12,10 +12,10 @@ namespace PukatScam.Views
         [SerializeField] private UnityEngine.UI.Image[] baitDots;
 
         [SerializeField] private TextMeshProUGUI tideText;
-        [Tooltip("Stretched horizontally inside the tide bar; its anchorMax.x is the time left (0..1).")]
+        [Tooltip("Stretched horizontally inside the rope track; its anchorMax.x is the time left (0..1).")]
         [SerializeField] private RectTransform tideFill;
         [SerializeField] private UnityEngine.UI.Image tideFillImage;
-        [Tooltip("Below this many seconds the tide bar turns red.")]
+        [Tooltip("Below this many seconds the rope turns coral.")]
         [SerializeField] private float lowTideSeconds = 10f;
 
         public void SetDay(int day, string location)
@@ -26,7 +26,7 @@ namespace PukatScam.Views
 
         public void SetCounter(int catchNumber, int total)
         {
-            if (counterText != null) counterText.text = $"J {catchNumber}/{total}";
+            if (counterText != null) counterText.text = $"{catchNumber}/{total}";
         }
 
         public void SetBait(int bait)
@@ -36,7 +36,7 @@ namespace PukatScam.Views
             {
                 if (baitDots[i] == null) continue;
                 // Full dot = bait left; faded dot = bait lost.
-                baitDots[i].color = i < bait ? Palette.Brown : Palette.Brown.WithAlpha(0.2f);
+                baitDots[i].color = i < bait ? Palette.Coral : Palette.Ink.WithAlpha(0.15f);
             }
         }
 
@@ -53,7 +53,7 @@ namespace PukatScam.Views
                 tideFill.anchorMax = max;
             }
             if (tideFillImage != null)
-                tideFillImage.color = secondsLeft <= lowTideSeconds ? Palette.Red : Palette.Sand;
+                tideFillImage.color = secondsLeft <= lowTideSeconds ? Palette.Coral : Palette.Wood;
         }
     }
 }
