@@ -58,3 +58,6 @@ sysinfo.txt
 
 # Portfolio screenshots and videos
 /Portfolio/
+
+# Local AI assistant notes (kept on this machine only)
+/CLAUDE.md
