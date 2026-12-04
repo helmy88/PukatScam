@@ -142,6 +142,6 @@ docs/           README screenshots and GIF
 
 ## Credits
 
-- Built by **USAS**.
+- Designed and built by **[@helmy88](https://github.com/helmy88)**.
 - Fonts from Google Fonts: Caveat, Patrick Hand, Permanent Marker and Courier Prime. Their licences are in `Assets/Art/Fonts`.
 - Art and sound effects were made for this project.

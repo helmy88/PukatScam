@@ -1,6 +1,6 @@
 # Pukat Scam
 
-A 2D portrait mobile game about spotting phishing, written in **Bahasa Malaysia** for university students. Built by USAS.
+A 2D portrait mobile game about spotting phishing, written in **Bahasa Malaysia** for university students. Built by helmy88.
 
 ## Concept
 
