@@ -28,6 +28,9 @@ namespace PukatScam.Views
 
         public event Action<Verdict> Swiped;
 
+        /// <summary>The moment the player commits (drag released past the threshold, or a button), before the fly-out.</summary>
+        public event Action<Verdict> Committed;
+
         /// <summary>When false, drags are ignored (during feedback, pause or day end).</summary>
         public bool Interactable { get; set; } = true;
 
@@ -40,6 +43,13 @@ namespace PukatScam.Views
         private Coroutine _anim;
 
         private float Threshold => _rect.rect.width * thresholdFraction;
+
+        [Tooltip("The card lifts slightly while held.")]
+        [SerializeField] private float liftScale = 1.04f;
+        [Tooltip("How quickly the tilt follows the finger (higher = snappier).")]
+        [SerializeField] private float tiltFollow = 14f;
+
+        private float _tilt;
 
         private void Awake()
         {
@@ -58,6 +68,7 @@ namespace PukatScam.Views
             _rect.anchoredPosition = _restPosition;
             _rect.localRotation = Quaternion.identity;
             _rect.localScale = Vector3.one;
+            _tilt = 0f;
             _group.alpha = 1f;
             SetStamps(0f);
         }
@@ -68,6 +79,7 @@ namespace PukatScam.Views
             if (!Interactable) return;
             Interactable = false;
             _dragging = false;
+            Committed?.Invoke(verdict);
             float dir = verdict == Verdict.Scam ? -1f : 1f;
             SetStamps(dir);
             StartAnim(Move(new Vector2(_restPosition.x + dir * flyOutDistance, _rect.anchoredPosition.y + 120f),
@@ -90,6 +102,8 @@ namespace PukatScam.Views
             _dragging = RectTransformUtility.ScreenPointToLocalPointInRectangle(
                 _parent, eventData.position, eventData.pressEventCamera, out _dragStartLocal);
             _dragStartLocal -= _rect.anchoredPosition - _restPosition;
+            _tilt = Mathf.DeltaAngle(0f, _rect.localEulerAngles.z);
+            if (_dragging) _rect.localScale = Vector3.one * liftScale;
         }
 
         public void OnDrag(PointerEventData eventData)
@@ -101,7 +115,9 @@ namespace PukatScam.Views
             Vector2 offset = local - _dragStartLocal;
             _rect.anchoredPosition = _restPosition + new Vector2(offset.x, offset.y * 0.15f);
             float t = Mathf.Clamp(offset.x / Threshold, -1.5f, 1.5f);
-            _rect.localRotation = Quaternion.Euler(0f, 0f, -t * maxTiltDegrees);
+            // Lean towards the side it's dragged to, easing after the finger so it feels like paper.
+            _tilt = Mathf.Lerp(_tilt, -t * maxTiltDegrees, 1f - Mathf.Exp(-tiltFollow * Time.unscaledDeltaTime));
+            _rect.localRotation = Quaternion.Euler(0f, 0f, _tilt);
             SetStamps(Mathf.Clamp(t, -1f, 1f));
         }
 
@@ -129,6 +145,7 @@ namespace PukatScam.Views
             Vector2 startPos = _rect.anchoredPosition;
             float startTilt = Mathf.DeltaAngle(0f, _rect.localEulerAngles.z);
             float startAlpha = _group.alpha;
+            float startScale = _rect.localScale.x;
             // Snap-back keeps the card visible; fly-out and sink fade it.
             bool fade = targetAlpha < startAlpha;
 
@@ -138,12 +155,14 @@ namespace PukatScam.Views
                 _rect.anchoredPosition = Vector2.LerpUnclamped(startPos, target, k);
                 _rect.localRotation = Quaternion.Euler(0f, 0f, Mathf.LerpUnclamped(startTilt, targetTilt, k));
                 if (fade) _group.alpha = Mathf.Lerp(startAlpha, targetAlpha, k);
+                _rect.localScale = Vector3.one * Mathf.LerpUnclamped(startScale, 1f, k);
                 yield return null;
             }
 
             _rect.anchoredPosition = target;
             _rect.localRotation = Quaternion.Euler(0f, 0f, targetTilt);
             if (fade) _group.alpha = targetAlpha;
+            _rect.localScale = Vector3.one;
             _anim = null;
             done?.Invoke();
         }

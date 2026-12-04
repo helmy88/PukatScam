@@ -6,7 +6,7 @@ using UnityEngine;
 namespace PukatScam.Views
 {
     /// <summary>
-    /// The Jeti scene: Jeti Utama (main menu), Pilih Hari, Taklimat Hari and the "Dah Terkena Scam?" help screen.
+    /// The Jeti scene: Jeti Utama (main menu), Pilih Hari, Taklimat Hari, the "Dah Terkena Scam?" help screen and Tetapan.
     /// One screen is shown at a time.
     /// </summary>
     public class JetiController : MonoBehaviour
@@ -16,7 +16,8 @@ namespace PukatScam.Views
             Home,
             PilihHari,
             Taklimat,
-            Help
+            Help,
+            Tetapan
         }
 
         [SerializeField] private DayCatalog catalog;
@@ -26,10 +27,13 @@ namespace PukatScam.Views
         [SerializeField] private GameObject pilihHariScreen;
         [SerializeField] private GameObject taklimatScreen;
         [SerializeField] private GameObject helpScreen;
+        [SerializeField] private GameObject tetapanScreen;
 
         [Header("Jeti Utama")]
         [SerializeField] private UnityEngine.UI.Button mainButton;
         [SerializeField] private UnityEngine.UI.Button helpButton;
+        [Tooltip("The Tetapan tab in the tab bar.")]
+        [SerializeField] private UnityEngine.UI.Button tetapanButton;
 
         [Header("Pilih Hari")]
         [SerializeField] private DaySlotView[] daySlots;
@@ -47,6 +51,9 @@ namespace PukatScam.Views
         [Header("Dah Terkena Scam?")]
         [SerializeField] private UnityEngine.UI.Button helpBackButton;
 
+        [Header("Tetapan")]
+        [SerializeField] private UnityEngine.UI.Button tetapanBackButton;
+
         public Screen Current { get; private set; }
         public DayInfo BriefedDay { get; private set; }
 
@@ -57,6 +64,8 @@ namespace PukatScam.Views
             Listen(pilihHariBackButton, () => Show(Screen.Home));
             Listen(taklimatBackButton, () => Show(Screen.PilihHari));
             Listen(helpBackButton, () => Show(Screen.Home));
+            Listen(tetapanButton, () => Show(Screen.Tetapan));
+            Listen(tetapanBackButton, () => Show(Screen.Home));
             Listen(startDayButton, StartBriefedDay);
 
             foreach (var slot in daySlots)
@@ -77,6 +86,7 @@ namespace PukatScam.Views
             if (pilihHariScreen != null) pilihHariScreen.SetActive(screen == Screen.PilihHari);
             if (taklimatScreen != null) taklimatScreen.SetActive(screen == Screen.Taklimat);
             if (helpScreen != null) helpScreen.SetActive(screen == Screen.Help);
+            if (tetapanScreen != null) tetapanScreen.SetActive(screen == Screen.Tetapan);
         }
 
         /// <summary>Taklimat Hari for a playable day.</summary>

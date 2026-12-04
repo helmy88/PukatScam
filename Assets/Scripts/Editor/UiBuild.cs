@@ -53,6 +53,7 @@ namespace PukatScam.EditorTools
                 return false;
             }
             if (!FontAssetBuilder.AllExist()) FontAssetBuilder.BuildMissing();
+            if (!SoundAssetBuilder.AllExist()) SoundAssetBuilder.Create();
             if (!EditorSceneManager.SaveCurrentModifiedScenesIfUserWantsTo()) return false;
 
             scene = EditorSceneManager.NewScene(NewSceneSetup.EmptyScene, NewSceneMode.Single);
@@ -94,10 +95,30 @@ namespace PukatScam.EditorTools
         {
             var go = new GameObject("Main Camera") { tag = "MainCamera" };
             var cam = go.AddComponent<Camera>();
+            go.AddComponent<AudioListener>(); // needed to hear SoundFx
             cam.orthographic = true;
             cam.clearFlags = CameraClearFlags.SolidColor;
             cam.backgroundColor = Palette.Sky;
             go.transform.position = new Vector3(0f, 0f, -10f);
+        }
+
+        /// <summary>The sound effects player (one per scene; the first survives scene loads).</summary>
+        public static void CreateSoundFx()
+        {
+            var go = new GameObject("SoundFx");
+            go.AddComponent<AudioSource>().playOnAwake = false;
+            var fx = go.AddComponent<SoundFx>();
+            Set(fx, "catchClip", AssetDatabase.LoadAssetAtPath<AudioClip>(SoundAssetBuilder.Catch));
+            Set(fx, "tepatClip", AssetDatabase.LoadAssetAtPath<AudioClip>(SoundAssetBuilder.Tepat));
+            Set(fx, "alamakClip", AssetDatabase.LoadAssetAtPath<AudioClip>(SoundAssetBuilder.Alamak));
+            Set(fx, "tapClip", AssetDatabase.LoadAssetAtPath<AudioClip>(SoundAssetBuilder.Tap));
+        }
+
+        /// <summary>Gives a button the tap sound.</summary>
+        public static UnityEngine.UI.Button WithTap(UnityEngine.UI.Button button)
+        {
+            if (button.GetComponent<TapSound>() == null) button.gameObject.AddComponent<TapSound>();
+            return button;
         }
 
         public static void CreateEventSystem()
@@ -328,7 +349,7 @@ namespace PukatScam.EditorTools
             var button = root.gameObject.AddComponent<UnityEngine.UI.Button>();
             button.targetGraphic = borderImg;
             button.colors = Tints();
-            return button;
+            return WithTap(button);
         }
 
         /// <summary>A round paper button with an icon (pause, back, periksa).</summary>
@@ -364,7 +385,7 @@ namespace PukatScam.EditorTools
             var button = root.gameObject.AddComponent<UnityEngine.UI.Button>();
             button.targetGraphic = target;
             button.colors = Tints();
-            return button;
+            return WithTap(button);
         }
 
         /// <summary>A text-only button (e.g. "Langkau", "Kembali").</summary>
@@ -376,7 +397,7 @@ namespace PukatScam.EditorTools
             var button = t.gameObject.AddComponent<UnityEngine.UI.Button>();
             button.targetGraphic = t;
             button.colors = Tints();
-            return button;
+            return WithTap(button);
         }
 
         /// <summary>A filled circle with a number in Caveat (red-flag markers and numbered steps).</summary>

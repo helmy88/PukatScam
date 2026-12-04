@@ -39,6 +39,7 @@ namespace PukatScam.EditorTools
             if (!BeginScene(SceneNames.Splash, out var scene)) return;
             CreateCamera();
             CreateEventSystem();
+            CreateSoundFx();
             var canvas = CreateCanvas(Palette.Sea);
             SkyTop(canvas.transform);
 
@@ -59,6 +60,12 @@ namespace PukatScam.EditorTools
             SetArray(controller, "onboardingCards", new Object[] { card1.root, card2.root });
             SetArray(controller, "onboardingNextButtons", new Object[] { card1.next, card2.next });
             SetArray(controller, "onboardingSkipButtons", new Object[] { card1.skip, card2.skip });
+
+            var code = BuildPlayerCodeScreen(canvas.transform);
+            Set(controller, "playerCodeScreen", code.root);
+            Set(controller, "playerCodeInput", code.input);
+            Set(controller, "playerCodeStartButton", code.start);
+            Set(controller, "playerCodeSkipButton", code.skip);
             SaveScene(scene, SceneNames.Splash);
         }
 
@@ -75,6 +82,7 @@ namespace PukatScam.EditorTools
 
             CreateCamera();
             CreateEventSystem();
+            CreateSoundFx();
             var canvas = CreateCanvas(Palette.Paper);
             SkyTop(canvas.transform);
             // The jetty scene sits behind every screen; Taklimat dims it, the others cover it.
@@ -86,6 +94,7 @@ namespace PukatScam.EditorTools
             BuildPilihHari(canvas.transform, controller, catalog.days.Count);
             BuildTaklimat(canvas.transform, controller);
             BuildHelp(canvas.transform, controller);
+            BuildTetapan(canvas.transform, controller);
             SaveScene(scene, SceneNames.Jeti);
         }
 
@@ -133,8 +142,9 @@ namespace PukatScam.EditorTools
             Img(tapRt, new Color(0, 0, 0, 0), null).raycastTarget = true;
             var tap = tapRt.gameObject.AddComponent<UnityEngine.UI.Button>();
             tap.transition = UnityEngine.UI.Selectable.Transition.None;
+            WithTap(tap);
 
-            SceneryBuild.Build(stage, SceneryBuild.Splash);
+            SceneryBuild.Build(stage, SceneryBuild.Splash, animateWaves: true);
 
             var title = T(stage, "Title", "Pukat Scam", TitleFont, 82, Palette.Ink, TextAlignmentOptions.Center, 0, 0, 0, 0);
             FigC(title.rectTransform, 22, 122, 346, 104, 4f);
@@ -152,6 +162,56 @@ namespace PukatScam.EditorTools
                 TextAlignmentOptions.Center, 0, 816, FrameW, 18);
 
             return (root.gameObject, tap, hint);
+        }
+
+        /// <summary>Playtest: an optional player code (letters and digits only, e.g. P01). Never a name.</summary>
+        private static (GameObject root, TMP_InputField input, UnityEngine.UI.Button start, UnityEngine.UI.Button skip)
+            BuildPlayerCodeScreen(Transform canvas)
+        {
+            var (root, stage) = MakeScreen(canvas, "PlayerCode", Palette.Sky, true);
+
+            Pic(stage, "Hat", Art("UI/HatAvatar"), 30, 112, 48, 26);
+            T(stage, "Title", "Kod pemain", TitleFont, 44, Palette.Ink, TextAlignmentOptions.TopLeft, 30, 140, 330, 56);
+            T(stage, "Body", "Untuk sesi ujian sahaja. Masukkan kod yang diberi oleh penyelidik, contohnya P01. Jangan tulis nama.",
+                BodyFont, 19, Palette.Ink, TextAlignmentOptions.TopLeft, 30, 204, 330, 90);
+
+            // Input: a paper slip with the code in Caveat.
+            var box = Card(stage, "CodeInput", Palette.Paper, 8, 30, 306, 330, 70, 3, 5, 0.22f);
+            var face = box.Find("Face").GetComponent<UnityEngine.UI.Image>();
+            face.raycastTarget = true;
+            var area = Node("TextArea", box);
+            Stretch(area, 20 * K, 6 * K, 20 * K, 6 * K);
+            area.gameObject.AddComponent<UnityEngine.UI.RectMask2D>();
+            var placeholder = Label(area, "Placeholder", "P01", TitleFont, 36, Palette.Ink.WithAlpha(0.3f), TextAlignmentOptions.MidlineLeft);
+            Stretch(placeholder.rectTransform);
+            var text = Label(area, "Text", "", TitleFont, 36, Palette.Ink, TextAlignmentOptions.MidlineLeft);
+            Stretch(text.rectTransform);
+            text.richText = false;
+
+            var input = box.gameObject.AddComponent<TMP_InputField>();
+            input.targetGraphic = face;
+            input.textViewport = area;
+            input.textComponent = text;
+            input.placeholder = placeholder;
+            input.fontAsset = TitleFont;
+            input.pointSize = 36 * K;
+            input.contentType = TMP_InputField.ContentType.Alphanumeric;
+            input.lineType = TMP_InputField.LineType.SingleLine;
+            input.characterLimit = Gameplay.PlaytestLog.MaxCodeLength;
+            input.customCaretColor = true;
+            input.caretColor = Palette.Ink;
+            input.caretWidth = 4;
+            input.selectionColor = Palette.Tape;
+            input.richText = false;
+
+            var start = SignButton(stage, "StartButton", "MULA", Tone.Coral, 30, 400, 330);
+            var skip = TextButton(stage, "SkipButton", "Langkau (tanpa kod)", 17, Palette.Ink.WithAlpha(0.65f),
+                TextAlignmentOptions.Center, 30, 474, 330, 34);
+            T(stage, "Note", "Jawapan disimpan dalam telefon ini sahaja, tanpa nama.", BodyFont, 14, Palette.Ink.WithAlpha(0.55f),
+                TextAlignmentOptions.Center, 30, 520, 330, 22);
+
+            root.gameObject.SetActive(false);
+            return (root.gameObject, input, start, skip);
         }
 
         private delegate void Illustration(RectTransform stage);
@@ -245,7 +305,7 @@ namespace PukatScam.EditorTools
                 Palette.Ink.WithAlpha(0.85f), TextAlignmentOptions.TopLeft, 22, 598, 346, 52);
             var main = SignButton(stage, "MainButton", "MULA MEMANCING", Tone.Coral, 22, 670, 346);
 
-            // Tab bar. Only Jeti works for now; the rest are "Akan datang".
+            // Tab bar: Jeti (here) and Tetapan work; Ensiklopedia and Profil are "Akan datang".
             Box(stage, "TabBar", Palette.Paper, 0, 0, 756, FrameW, 88 + 300);
             Box(stage, "TabBarLine", Palette.Ink.WithAlpha(0.12f), 0, 0, 756, FrameW, 2);
             (string label, string icon)[] tabs = { ("Jeti", "IconHome"), ("Ensiklopedia", "IconBook"), ("Profil", "IconUser"), ("Tetapan", "IconGear") };
@@ -253,12 +313,24 @@ namespace PukatScam.EditorTools
             for (int i = 0; i < tabs.Length; i++)
             {
                 bool active = i == 0;
+                bool works = active || tabs[i].label == "Tetapan";
                 var tab = Node($"Tab{tabs[i].label}", stage);
                 Fig(tab, 26 + i * tabW, 766, tabW, 70);
                 var icon = Pic(tab, "Icon", Art($"Icons/{tabs[i].icon}"), tabW / 2 - 13, 2, 26, 26);
-                if (!active) icon.color = new Color(1, 1, 1, 0.55f);
+                if (!works) icon.color = new Color(1, 1, 1, 0.55f);
                 if (active)
                     T(tab, "Label", tabs[i].label, TitleFont, 20, Palette.Coral, TextAlignmentOptions.Top, 0, 30, tabW, 26);
+                else if (works)
+                {
+                    T(tab, "Label", tabs[i].label, BodyFont, 15, Palette.Ink.WithAlpha(0.75f), TextAlignmentOptions.Top, 0, 31, tabW, 20)
+                        .textWrappingMode = TextWrappingModes.NoWrap;
+                    var hit = Img(tab, new Color(0, 0, 0, 0), null);
+                    hit.raycastTarget = true;
+                    var tabButton = tab.gameObject.AddComponent<UnityEngine.UI.Button>();
+                    tabButton.targetGraphic = icon;
+                    tabButton.colors = Tints();
+                    Set(controller, "tetapanButton", WithTap(tabButton));
+                }
                 else
                 {
                     T(tab, "Label", tabs[i].label, BodyFont, 15, Palette.Ink.WithAlpha(0.55f), TextAlignmentOptions.Top, 0, 31, tabW, 20)
@@ -280,7 +352,7 @@ namespace PukatScam.EditorTools
             var button = card.gameObject.AddComponent<UnityEngine.UI.Button>();
             button.targetGraphic = face;
             button.colors = Tints();
-            return button;
+            return WithTap(button);
         }
 
         // ======================= Pilih Hari =======================
@@ -409,6 +481,60 @@ namespace PukatScam.EditorTools
 
             Set(controller, "helpScreen", screen.gameObject);
             Set(controller, "helpBackButton", back);
+            screen.gameObject.SetActive(false);
+        }
+
+        // ======================= Tetapan =======================
+
+        private static void BuildTetapan(Transform canvas, JetiController controller)
+        {
+            var (screen, stage) = MakeScreen(canvas, "Tetapan", Palette.Sky, true);
+            var back = Header(stage, "Tetapan", "Bunyi dan maklumat permainan");
+
+            var card = Card(stage, "SoundCard", Palette.Paper, 8, 20, 120, 350, 110, 4, 6, 0.22f);
+            T(card, "Heading", "Bunyi", TitleFont, 28, Palette.Ink, TextAlignmentOptions.TopLeft, 20, 16, 200, 36);
+            T(card, "Text", "Bunyi tangkapan, Tepat!, Alamak! dan butang.", BodyFont, 15, Palette.Ink.WithAlpha(0.7f),
+                TextAlignmentOptions.TopLeft, 20, 56, 220, 44);
+
+            // Switch: a pill track with a round paper knob.
+            var toggleRt = Node("SoundToggle", card);
+            Fig(toggleRt, 262, 26, 68, 36);
+            var track = Rounded(toggleRt, Palette.Sea, 18);
+            track.raycastTarget = true;
+            var knob = Box(toggleRt, "Knob", Palette.Paper, 14, 0, 0, 28, 28).rectTransform;
+            Place(knob, new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(0.5f, 0.5f), new Vector2(16 * K, 0), new Vector2(28 * K, 28 * K));
+            var state = T(card, "State", "Hidup", BodyFont, 14, Palette.Ink.WithAlpha(0.65f), TextAlignmentOptions.Top, 246, 66, 100, 20);
+            var button = toggleRt.gameObject.AddComponent<UnityEngine.UI.Button>();
+            button.targetGraphic = track;
+            button.colors = Tints();
+            button.transition = UnityEngine.UI.Selectable.Transition.None;
+            var toggle = toggleRt.gameObject.AddComponent<SoundToggle>();
+            Set(toggle, "button", button);
+            Set(toggle, "track", track);
+            Set(toggle, "knob", knob);
+            Set(toggle, "stateText", state);
+            SetFloat(toggle, "knobOffX", -16 * K);
+
+            // Playtest export, hidden: tap the version line 5 times to show the "Eksport data" panel.
+            var version = TextButton(stage, "Version", $"Pukat Scam v{PlayerSettings.bundleVersion} · USAS", 14, Palette.Ink.WithAlpha(0.55f),
+                TextAlignmentOptions.Center, 0, 784, FrameW, 34);
+            Object.DestroyImmediate(version.GetComponent<TapSound>()); // stays secret: no click sound
+            version.transition = UnityEngine.UI.Selectable.Transition.None;
+
+            var exportCard = Card(stage, "ExportCard", Palette.Paper, 8, 20, 256, 350, 290, 4, 6, 0.22f);
+            T(exportCard, "Heading", "Data ujian", TitleFont, 26, Palette.Ink, TextAlignmentOptions.TopLeft, 20, 14, 310, 34);
+            var exportButton = SignButton(exportCard, "ExportButton", "EKSPORT DATA", Tone.Wood, 20, 54, 310, 54, 20);
+            var path = T(exportCard, "PathText", "", BodyFont, 14, Palette.Ink, TextAlignmentOptions.TopLeft, 20, 120, 310, 156);
+            path.richText = false;
+            var export = screen.gameObject.AddComponent<PlaytestExport>();
+            Set(export, "versionButton", version);
+            Set(export, "exportPanel", exportCard.gameObject);
+            Set(export, "exportButton", exportButton);
+            Set(export, "pathText", path);
+            exportCard.gameObject.SetActive(false);
+
+            Set(controller, "tetapanScreen", screen.gameObject);
+            Set(controller, "tetapanBackButton", back);
             screen.gameObject.SetActive(false);
         }
     }

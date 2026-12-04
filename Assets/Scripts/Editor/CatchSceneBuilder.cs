@@ -28,6 +28,7 @@ namespace PukatScam.EditorTools
 
             CreateCamera();
             CreateEventSystem();
+            CreateSoundFx();
             var canvas = CreateCanvas(Palette.Sea);
             // Sky above the stage on tall screens; the sea fills below.
             var sky = Node("SkyTop", canvas.transform);
@@ -156,6 +157,8 @@ namespace PukatScam.EditorTools
             Fig(cardRt, 30, 168, 330, 320);
             cardRt.gameObject.AddComponent<CanvasGroup>();
             var note = SceneryBuild.BuildNote(cardRt, "Note", 0, 0, 330, 240, 1.5f, maxHeight: 318);
+            // Hangs on the line and sways gently while waiting for a verdict.
+            note.Root.gameObject.AddComponent<Bob>().Configure(new Vector2(1.5f * K, 2.5f * K), 0.8f, 2.8f, 0.2f);
 
             var scamStamp = Stamp(note.Root, "ScamStamp", "LEPAS", Palette.Coral, 196, 70, 120, 48, 10f, 26);
             var genuineStamp = Stamp(note.Root, "GenuineStamp", "SIMPAN", Palette.Sea, 14, 70, 130, 48, -10f, 26);
@@ -347,12 +350,14 @@ namespace PukatScam.EditorTools
             var title = Label(sheet, "Title", "Hari 1 selesai!", TitleFont, 46, Palette.Ink, TextAlignmentOptions.Center);
             var subtitle = Label(sheet, "Subtitle", "Semua 10 tangkapan selesai.", BodyFont, 16, Palette.Ink.WithAlpha(0.65f), TextAlignmentOptions.Center);
 
+            // Scam and genuine accuracy separately ("5/6 · 83%"), then mistakes, overall and decision time.
             var scams = StatRow(sheet, "ScamsRow", "Scam dilepaskan");
             var genuine = StatRow(sheet, "GenuineRow", "Mesej betul disimpan");
             genuine.color = Palette.Sea;
             var mistakes = StatRow(sheet, "MistakesRow", "Tersilap");
             mistakes.color = Palette.Coral;
-            var accuracy = StatRow(sheet, "AccuracyRow", "Ketepatan");
+            var accuracy = StatRow(sheet, "AccuracyRow", "Ketepatan keseluruhan");
+            var averageTime = StatRow(sheet, "AverageTimeRow", "Purata masa membuat keputusan");
 
             var divider = Node("Divider", sheet);
             Img(divider, Color.white, Art("UI/DashedDivider"));
@@ -380,8 +385,9 @@ namespace PukatScam.EditorTools
             var view = overlay.gameObject.AddComponent<DayEndPanel>();
             Set(view, "titleText", title);
             Set(view, "subtitleText", subtitle);
-            Set(view, "scamsText", scams);
-            Set(view, "genuineText", genuine);
+            Set(view, "scamAccuracyText", scams);
+            Set(view, "genuineAccuracyText", genuine);
+            Set(view, "averageTimeText", averageTime);
             Set(view, "mistakesText", mistakes);
             Set(view, "accuracyText", accuracy);
             Set(view, "scoreText", score);

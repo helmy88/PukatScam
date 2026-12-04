@@ -6,14 +6,15 @@ using UnityEngine;
 namespace PukatScam.Views
 {
     /// <summary>
-    /// Splash ("Tekan untuk mula") and the two onboarding cards. Onboarding is shown once;
-    /// after that, a tap on the splash goes straight to Jeti Utama.
+    /// Splash ("Tekan untuk mula"), the optional playtest player code, and the two onboarding cards.
+    /// The player code is asked at every launch (one playtest session per launch); onboarding is shown once.
     /// </summary>
     public class SplashController : MonoBehaviour
     {
         public enum Screen
         {
             Splash,
+            PlayerCode,
             Onboarding1,
             Onboarding2
         }
@@ -22,6 +23,13 @@ namespace PukatScam.Views
         [Tooltip("Full-screen button: tap anywhere to start.")]
         [SerializeField] private UnityEngine.UI.Button tapToStartButton;
         [SerializeField] private TextMeshProUGUI tapHint;
+        [Header("Kod pemain (playtest)")]
+        [SerializeField] private GameObject playerCodeScreen;
+        [SerializeField] private TMP_InputField playerCodeInput;
+        [SerializeField] private UnityEngine.UI.Button playerCodeStartButton;
+        [SerializeField] private UnityEngine.UI.Button playerCodeSkipButton;
+
+        [Header("Onboarding")]
         [SerializeField] private GameObject[] onboardingCards;
         [SerializeField] private UnityEngine.UI.Button[] onboardingNextButtons;
         [Tooltip("\"Langkau\" on each onboarding card: skip straight to Jeti Utama.")]
@@ -39,6 +47,15 @@ namespace PukatScam.Views
             }
             foreach (var skip in onboardingSkipButtons)
                 if (skip != null) skip.onClick.AddListener(FinishOnboarding);
+
+            if (playerCodeStartButton != null) playerCodeStartButton.onClick.AddListener(() => ConfirmPlayerCode(playerCodeInput != null ? playerCodeInput.text : ""));
+            if (playerCodeSkipButton != null) playerCodeSkipButton.onClick.AddListener(() => ConfirmPlayerCode(""));
+            if (playerCodeInput != null)
+            {
+                playerCodeInput.characterLimit = PlaytestLog.MaxCodeLength;
+                // Letters and digits only, upper case: a code like P01, never a name with spaces.
+                playerCodeInput.onValidateInput = (text, index, c) => char.IsLetterOrDigit(c) && c < 128 ? char.ToUpperInvariant(c) : '\0';
+            }
         }
 
         private void Start()
@@ -51,6 +68,20 @@ namespace PukatScam.Views
         public void TapToStart()
         {
             if (Current != Screen.Splash) return;
+            if (playerCodeScreen != null) Show(Screen.PlayerCode);
+            else AfterPlayerCode();
+        }
+
+        /// <summary>MULA (with the typed code) or Langkau (no code).</summary>
+        public void ConfirmPlayerCode(string code)
+        {
+            if (Current != Screen.PlayerCode) return;
+            PlaytestLog.SetPlayerCode(code);
+            AfterPlayerCode();
+        }
+
+        private void AfterPlayerCode()
+        {
             if (ProgressStore.OnboardingSeen) GameSession.GoToJeti();
             else Show(Screen.Onboarding1);
         }
@@ -71,6 +102,7 @@ namespace PukatScam.Views
         {
             Current = screen;
             if (splashScreen != null) splashScreen.SetActive(screen == Screen.Splash);
+            if (playerCodeScreen != null) playerCodeScreen.SetActive(screen == Screen.PlayerCode);
             for (int i = 0; i < onboardingCards.Length; i++)
             {
                 if (onboardingCards[i] != null)

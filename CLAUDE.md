@@ -46,7 +46,8 @@ Use the English name in code and the BM term in player-facing text.
   - Canvas Scaler: *Scale With Screen Size*, reference resolution **1080 × 2340**, portrait
 - **Input:** Input System package (`com.unity.inputsystem`). Swipes go through it, not the legacy `Input` class.
 - **Platform:** Android, **portrait only**
-- **Player Settings:** Company `USAS`, Product `Pukat Scam`, Android id `com.USAS.PukatScam`
+- **Player Settings:** Company `USAS`, Product `Pukat Scam`, Android id `com.USAS.PukatScam`, version `0.1` (code 1), minimum API 26, IL2CPP, ARM64 only, portrait only. `AndroidBuild.cs` owns these: **Pukat Scam → Android → Configure Build Settings** applies them, **Build APK** also builds `Builds/PukatScam.apk` (git-ignored). Change the version in `AndroidBuild.Version`, then rebuild the scenes (Splash and Tetapan show it).
+- **App icon:** `Assets/Art/Icon/AppIcon.png`, composed from the Splash sprites by **Pukat Scam → Android → Rebuild App Icon** (Pak Mat's group is scaled into the middle two-thirds that launchers keep). It is the default icon and the background of the Android adaptive icon; the foreground layer is empty.
 
 ## Conventions
 
@@ -69,17 +70,17 @@ Use the English name in code and the BM term in player-facing text.
 
 ## Game flow and scenes
 
-Splash → 2 onboarding cards (first launch only) → Jeti Utama → Pilih Hari → Taklimat Hari → Catch → Hari Selesai (MAIN SEMULA replays the day; KEMBALI KE JETI goes back to Jeti Utama). Jeti Utama also opens **Dah Terkena Scam?** (NSRC 997, bank, Semak Mule PDRM, laporan polis, kata laluan/2FA; information only, nothing dials or opens). Ensiklopedia, Profil and Tetapan are disabled "Akan datang" placeholders.
+Splash → Kod pemain (optional playtest code, every launch) → 2 onboarding cards (first launch only) → Jeti Utama → Pilih Hari → Taklimat Hari → Catch → Hari Selesai (MAIN SEMULA replays the day; KEMBALI KE JETI goes back to Jeti Utama). Jeti Utama also opens **Dah Terkena Scam?** (NSRC 997, bank, Semak Mule PDRM, laporan polis, kata laluan/2FA; information only, nothing dials or opens). **Tetapan** (tab bar) has the sound on/off switch (`SoundToggle`). Ensiklopedia and Profil are disabled "Akan datang" placeholders.
 
 | Scene (build index) | Contents | Builder |
 |---|---|---|
-| `Splash` (0) | Splash, onboarding cards 1–2 (`SplashController`) | `FrontEndSceneBuilder.BuildSplash` |
-| `Jeti` (1) | Jeti Utama, Pilih Hari, Taklimat Hari, Dah Terkena Scam? (`JetiController`, `DaySlotView`) | `FrontEndSceneBuilder.BuildJeti` |
+| `Splash` (0) | Splash, Kod pemain, onboarding cards 1–2 (`SplashController`) | `FrontEndSceneBuilder.BuildSplash` |
+| `Jeti` (1) | Jeti Utama, Pilih Hari, Taklimat Hari, Dah Terkena Scam?, Tetapan (`JetiController`, `DaySlotView`, `SoundToggle`, `PlaytestExport`) | `FrontEndSceneBuilder.BuildJeti` |
 | `Catch` (2) | Core gameplay (see below) | `CatchSceneBuilder.Build` |
 
 - All three scenes are **generated**: **Pukat Scam → Build All Scenes** (or the per-scene menu items) rebuilds them from scratch and sets the build order. Change the builders, never hand-edit the scenes. Shared builder helpers are in `Assets/Scripts/Editor/UiBuild.cs`; the jetty scenery and the paper message note are in `SceneryBuild.cs`.
 - `GameSession` (static) carries the picked day into Catch and holds scene loading; `SceneNames` holds the scene names. Opening Catch directly in the Editor plays `fallbackDayNumber` from the catalog.
-- `ProgressStore` saves to PlayerPrefs, under keys starting `pukatscam.`: `onboardingSeen`, and `bestScore.day{n}` (best Mata per Hari, shown on Hari Selesai and Pilih Hari). **Pukat Scam → Reset Saved Progress** clears them.
+- `ProgressStore` saves to PlayerPrefs, under keys starting `pukatscam.`: `onboardingSeen`, and `bestScore.day{n}` (best Mata per Hari, shown on Hari Selesai and Pilih Hari). **Pukat Scam → Reset Saved Progress** clears them. The Tetapan setting `soundMuted` is kept by a reset.
 
 ## Catch scene (core gameplay)
 
@@ -88,7 +89,23 @@ Splash → 2 onboarding cards (first launch only) → Jeti Utama → Pilih Hari 
 - **Mod Kanta** (`LensPanel`): **periksa** spends one of 2 charges per Hari (`DayState.TryUseLens`), stops the tide and shows the message with each flag in coral and underlined, a numbered marker in the gutter right of the note level with the flag's line, and the "Tanda bahaya" list under the note. At 0 charges periksa is dimmed and disabled. After an Alamak! on a scam, the same panel opens for free with SETERUSNYA.
   - `RedFlagLocator` finds flags (sender → body → link) for both the game and the Create Sample Day 1 check. `FlagMarkup` wraps message text in `<noparse>` and uses only `<color>` and `<u>` tags. No `<link>` tags.
 - The pause screen is **Jeda**. Pausing hides the card, so a message can't be read while the tide is stopped.
-- Hari Selesai hides the play UI and shows the result sheet over open sea: scams released, genuine kept, mistakes (`DayState.ScamsReleased` / `GenuineKept` / `MistakeCount`), accuracy, Mata and best score.
+- Feedback: sounds play through `SoundFx.Play(Sfx.…)`: Catch when a message comes up, Tepat / Alamak on answers, Tap on every builder-made button (`TapSound`, added by `UiBuild.WithTap`). A wrong answer (timeouts too) also vibrates the phone (`Haptics.Wrong`, Android only; not affected by the sound setting).
+- Motion: `Bob` gives the message note a slow sway (it hangs from the hook), the bobbers a bob and rock, and the Splash waves a drift. `SwipeCard` lifts the card slightly while held and eases its tilt after the finger.
+- Hari Selesai hides the play UI and shows the result sheet over open sea: scam accuracy and genuine accuracy as "correct/seen · %" (`DayState.ScamsReleased`/`ScamsSeen`, `GenuineKept`/`GenuineSeen`), mistakes, overall accuracy, average decision time, Mata and best score.
+
+## Playtest logging (user testing)
+
+- `PlaytestLog` (static, `Assets/Scripts/Gameplay`) writes one CSV per session (app launch) to `Application.persistentDataPath/playtest/session_{yyyyMMdd-HHmmss}[_{code}].csv`, appending a row as each catch resolves. On Android that is `/storage/emulated/0/Android/data/com.USAS.PukatScam/files/playtest/`.
+- Columns: `session_id, timestamp, player_code, day, catch_number, message_id` (the message asset's name), `channel, is_scam, verdict` (`scam` / `genuine` / `none` on a timeout), `correct, decision_seconds, lens_used, timed_out`.
+- Decision time runs from the catch appearing until the verdict is committed (drag released past the threshold or a button, via `SwipeCard.Committed`). Mod Kanta time counts; Jeda does not.
+- **Kod pemain**: optional, letters and digits only, upper case, max 6 (e.g. `P01`). Never collect names or other personal data; the screen says so.
+- Tetapan hides an **Eksport data** panel: tap the version line 5 times. The button shows the folder, this session's file and the file count, and copies the folder path.
+
+## Portfolio captures
+
+- **Pukat Scam → Portfolio → Capture Screenshots** saves `Portfolio/Screenshots/01-splash.png` … `07-hari-selesai.png` at the Game view's size (set it to 1080 × 2340 first). **Record Gameplay Video** records `Portfolio/pukat-scam-gameplay.mp4` (720 × 1560, 30 fps, H.264 + audio) with Unity Recorder (`com.unity.recorder`). `Portfolio/` is git-ignored.
+- `PortfolioCapture` opens Splash and arms the job; `PortfolioDriver` plays the game by script in Play mode (taps, finger-like card drags, Mod Kanta), pumped from `EditorApplication.update` and timed in game time. Afterwards it restores saved progress, the Run In Background setting, and deletes the playtest CSVs the run made.
+- From the unity CLI: call `PortfolioCapture.Prepare(PortfolioDriver.Job.Screenshots|Video)`, then `unity command editor.playmode start` (the Editor's own EnterPlaymode doesn't tick the game while the Editor is unfocused).
 
 ## Visual design (Figma)
 
@@ -97,6 +114,7 @@ Splash → 2 onboarding cards (first launch only) → Jeti Utama → Pilih Hari 
 - Shadows are hard offset copies (no blur), as in the design. Buttons are `SignButton`s (nailed boards: coral, wood or paper) with Permanent Marker labels.
 - **Fonts** (Google Fonts, licences next to the files in `Assets/Art/Fonts`): Caveat Bold for titles and numbers, Patrick Hand for UI text, Permanent Marker for sign buttons, Courier Prime (Regular/Bold) for message bodies and links. **Pukat Scam → Build Font Assets** makes the TMP font assets (static atlases: ASCII plus « » · – — ‘ ’ “ ” … • × é; anything else falls back to LiberationSans). Add characters to `FontAssetBuilder.Extra` and run **Rebuild Font Assets** if new text needs them.
 - **Art** is in `Assets/Art/Sprites/{Scene,UI,Icons}`, exported from Figma at 2x (sky texture, sun, clouds, kampung, waves, jetty, Pak Mat, rods and lines per screen, bobber, tape, nails, icons). `ArtImport` (an AssetPostprocessor) sets their import settings; `UI/RoundRect.png` is the 9-sliced shape for every rounded panel, pill and circle. Rods and lines are separate sprites per screen because the pose differs.
+- **Sounds** are placeholders synthesised by `SoundAssetBuilder` (**Pukat Scam → Create Placeholder Sounds**) into `Assets/Audio/Sfx`: `Catch`, `Tepat`, `Alamak`, `Tap` (.wav). To use real sounds, replace those files and keep the names; don't run the menu item again or it overwrites them. Each scene has one `SoundFx` object (made by `UiBuild.CreateSoundFx`); the first one loaded survives scene changes and the camera carries the AudioListener.
 
 ## Folder layout
 

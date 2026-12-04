@@ -2,12 +2,16 @@ using UnityEngine;
 
 namespace PukatScam.Gameplay
 {
-    /// <summary>Saved progress, in PlayerPrefs: whether onboarding was seen, and the best score per day.</summary>
+    /// <summary>
+    /// Saved progress and settings, in PlayerPrefs: whether onboarding was seen, the best score per day,
+    /// and the sound setting (a setting, so <see cref="ClearAll"/> keeps it).
+    /// </summary>
     public static class ProgressStore
     {
         private const string Prefix = "pukatscam.";
         private const string OnboardingKey = Prefix + "onboardingSeen";
         private const string BestScorePrefix = Prefix + "bestScore.day";
+        private const string SoundMutedKey = Prefix + "soundMuted";
 
         /// <summary>Highest day number whose best score may be stored; used when clearing progress.</summary>
         private const int MaxDays = 100;
@@ -18,6 +22,17 @@ namespace PukatScam.Gameplay
             set
             {
                 PlayerPrefs.SetInt(OnboardingKey, value ? 1 : 0);
+                PlayerPrefs.Save();
+            }
+        }
+
+        /// <summary>Tetapan: sound effects off.</summary>
+        public static bool SoundMuted
+        {
+            get => PlayerPrefs.GetInt(SoundMutedKey, 0) == 1;
+            set
+            {
+                PlayerPrefs.SetInt(SoundMutedKey, value ? 1 : 0);
                 PlayerPrefs.Save();
             }
         }

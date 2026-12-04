@@ -46,7 +46,7 @@ namespace PukatScam.EditorTools
         };
 
         // Waves in the Splash frame (horizon 470); other frames shift them with the horizon.
-        private static readonly Vector2[] Waves =
+        internal static readonly Vector2[] Waves =
         {
             new(136, 508), new(224, 515), new(49, 553), new(283, 554), new(78, 584), new(257, 588), new(122, 620), new(196, 622),
             new(81, 664), new(300, 661), new(6, 695), new(320, 695), new(96, 744), new(305, 743), new(101, 774), new(305, 781),
@@ -54,7 +54,7 @@ namespace PukatScam.EditorTools
         };
 
         // Rod and line sprites are trimmed to their strokes: their bounds in the frame.
-        private static readonly Dictionary<RodPose, (Rect rod, Rect line)> RodBounds = new()
+        internal static readonly Dictionary<RodPose, (Rect rod, Rect line)> RodBounds = new()
         {
             [RodPose.Splash] = (new Rect(249.5f, 469.5f, 87f, 185f), new Rect(333f, 471f, 10f, 82f)),
             [RodPose.Jeti] = (new Rect(193.5f, 259.5f, 105f, 141f), new Rect(295f, 261f, 10f, 76f)),
@@ -62,7 +62,7 @@ namespace PukatScam.EditorTools
         };
 
         /// <summary>Sky texture, sun, clouds, kampung, sea, waves, jetty and Pak Mat with his rod and line.</summary>
-        public static RectTransform Build(RectTransform stage, Layout l, bool withJetty = true)
+        public static RectTransform Build(RectTransform stage, Layout l, bool withJetty = true, bool animateWaves = false)
         {
             var root = Node("Scenery", stage);
             Stretch(root);
@@ -86,7 +86,9 @@ namespace PukatScam.EditorTools
             {
                 float y = w.y + shift;
                 if (y > FrameH - 12) continue;
-                Pic(root, $"Wave{++n}", wave, w.x, y, 40, 12);
+                var w1 = Pic(root, $"Wave{++n}", wave, w.x, y, 40, 12);
+                // Each wave drifts on its own phase so the sea shimmers rather than moving as one sheet.
+                if (animateWaves) w1.gameObject.AddComponent<Bob>().Configure(new Vector2(5 * K, 1.5f * K), 0f, 3.2f + (n % 3) * 0.5f, (n * 0.37f) % 1f);
             }
 
             if (withJetty)
@@ -96,7 +98,11 @@ namespace PukatScam.EditorTools
                 var (rod, line) = RodBounds[l.Rod];
                 Pic(root, "Rod", Art($"Scene/Rod_{l.Rod}"), rod.x, rod.y, rod.width, rod.height);
                 Pic(root, "Line", Art($"Scene/Line_{l.Rod}"), line.x, line.y, line.width, line.height);
-                if (l.Bobber.HasValue) Pic(root, "Bobber", Art("Scene/Bobber"), l.Bobber.Value.x, l.Bobber.Value.y, 40, 32);
+                if (l.Bobber.HasValue)
+                {
+                    var bobber = Pic(root, "Bobber", Art("Scene/Bobber"), l.Bobber.Value.x, l.Bobber.Value.y, 40, 32, 0.01f);
+                    bobber.gameObject.AddComponent<Bob>().Configure(new Vector2(0, 2.5f * K), 6f, 2.2f, 0f);
+                }
             }
             return root;
         }

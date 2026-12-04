@@ -68,9 +68,24 @@ namespace PukatScam.Gameplay
 
         private CanvasGroup _periksaGroup;
 
+        // Playtest logging for the catch on screen.
+        private float _decisionSeconds;
+        private bool _deciding;
+        private bool _lensUsedThisCatch;
+        private Verdict? _verdict;
+        private float _decisionTotal;
+        private int _decisionCount;
+
+        /// <summary>Average decision time this Hari, in seconds (0 before the first answer).</summary>
+        public float AverageDecisionSeconds => _decisionCount == 0 ? 0f : _decisionTotal / _decisionCount;
+
         private void Awake()
         {
-            if (card != null) card.Swiped += OnSwiped;
+            if (card != null)
+            {
+                card.Swiped += OnSwiped;
+                card.Committed += StopDecisionClock;
+            }
             if (lensPanel != null) lensPanel.Closed += OnLensClosed;
             if (lepasButton != null) lepasButton.onClick.AddListener(() => Choose(Verdict.Scam));
             if (simpanButton != null) simpanButton.onClick.AddListener(() => Choose(Verdict.Genuine));
@@ -113,13 +128,21 @@ namespace PukatScam.Gameplay
 
         private void OnDestroy()
         {
-            if (card != null) card.Swiped -= OnSwiped;
+            if (card != null)
+            {
+                card.Swiped -= OnSwiped;
+                card.Committed -= StopDecisionClock;
+            }
             if (lensPanel != null) lensPanel.Closed -= OnLensClosed;
             Time.timeScale = 1f;
         }
 
         private void Update()
         {
+            // Decision time: from the catch appearing to the verdict, Mod Kanta included, Jeda excluded.
+            if (_deciding && !IsPaused && (CurrentPhase == Phase.Answering || CurrentPhase == Phase.Lens))
+                _decisionSeconds += Time.deltaTime;
+
             if (CurrentPhase != Phase.Answering || IsPaused) return;
 
             TideLeft -= Time.deltaTime;
@@ -137,6 +160,7 @@ namespace PukatScam.Gameplay
         public void Choose(Verdict verdict)
         {
             if (CurrentPhase != Phase.Answering || IsPaused) return;
+            StopDecisionClock(verdict);
             if (card != null && card.Interactable) card.FlyOut(verdict); // scores in OnSwiped
             else OnSwiped(verdict);
         }
@@ -146,6 +170,7 @@ namespace PukatScam.Gameplay
         {
             if (CurrentPhase != Phase.Answering || IsPaused || lensPanel == null) return;
             if (!State.TryUseLens()) return;
+            _lensUsedThisCatch = true;
 
             CurrentPhase = Phase.Lens;
             SetAnswerInput(false);
@@ -179,6 +204,7 @@ namespace PukatScam.Gameplay
         private void OnSwiped(Verdict verdict)
         {
             if (CurrentPhase != Phase.Answering) return;
+            StopDecisionClock(verdict); // no-op if the card already reported it
             var message = State.Current;
             Resolve(State.Answer(verdict), message);
         }
@@ -198,12 +224,38 @@ namespace PukatScam.Gameplay
             }
         }
 
+        private void StopDecisionClock(Verdict verdict)
+        {
+            if (!_deciding) return;
+            _deciding = false;
+            _verdict = verdict;
+        }
+
         private void Resolve(AnswerResult result, ScamMessage answered)
         {
+            _deciding = false;
+            _decisionTotal += _decisionSeconds;
+            _decisionCount++;
+            PlaytestLog.Record(new CatchRecord
+            {
+                Day = Day.dayNumber,
+                CatchNumber = State.AnsweredCount,
+                MessageId = answered != null ? answered.name : "",
+                Channel = answered != null ? answered.channel.ToString() : "",
+                IsScam = result.WasScam,
+                Verdict = result.TimedOut ? null : _verdict,
+                Correct = result.IsCorrect,
+                DecisionSeconds = _decisionSeconds,
+                LensUsed = _lensUsedThisCatch,
+                TimedOut = result.TimedOut
+            });
+
             CurrentPhase = Phase.Feedback;
             SetAnswerInput(false);
             if (hud != null) hud.SetBait(State.Bait);
             if (feedback != null) feedback.Show(result);
+            SoundFx.Play(result.IsCorrect ? Sfx.Tepat : Sfx.Alamak);
+            if (!result.IsCorrect) Haptics.Wrong();
             (result.IsCorrect ? onCorrect : onWrong).Invoke();
             StartCoroutine(NextAfterFeedback(result, answered));
         }
@@ -233,9 +285,14 @@ namespace PukatScam.Gameplay
         {
             CurrentPhase = Phase.Answering;
             TideLeft = tideSeconds;
+            _decisionSeconds = 0f;
+            _deciding = true;
+            _lensUsedThisCatch = false;
+            _verdict = null;
 
             if (cardView != null) cardView.Show(State.Current);
             if (card != null) card.ResetToRest();
+            SoundFx.Play(Sfx.Catch);
             if (hud != null)
             {
                 hud.SetCounter(State.CatchNumber, State.TotalCatches);
@@ -256,7 +313,7 @@ namespace PukatScam.Gameplay
                 playUi.alpha = 0f;
                 playUi.blocksRaycasts = false;
             }
-            if (dayEndPanel != null) dayEndPanel.Show(Day.dayNumber, State, ProgressStore.GetBestScore(Day.dayNumber), isNewBest);
+            if (dayEndPanel != null) dayEndPanel.Show(Day.dayNumber, State, ProgressStore.GetBestScore(Day.dayNumber), isNewBest, AverageDecisionSeconds);
             onDayOver.Invoke();
         }
 

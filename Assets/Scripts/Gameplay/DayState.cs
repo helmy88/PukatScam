@@ -52,6 +52,10 @@ namespace PukatScam.Gameplay
         public int ScamsReleased { get; private set; }
         /// <summary>Genuine messages correctly kept (Simpan).</summary>
         public int GenuineKept { get; private set; }
+        /// <summary>Scam messages answered or timed out so far.</summary>
+        public int ScamsSeen { get; private set; }
+        /// <summary>Genuine messages answered or timed out so far.</summary>
+        public int GenuineSeen { get; private set; }
         /// <summary>Wrong answers, timeouts included.</summary>
         public int MistakeCount => AnsweredCount - CorrectCount;
         /// <summary>Mod Kanta charges left this Hari.</summary>
@@ -99,6 +103,8 @@ namespace PukatScam.Gameplay
         {
             AnsweredCount++;
             Index++;
+            if (wasScam) ScamsSeen++;
+            else GenuineSeen++;
 
             if (correct)
             {

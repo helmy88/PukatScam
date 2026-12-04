@@ -52,3 +52,9 @@ Thumbs.db
 ExportedObj/
 sysinfo.txt
 *.stackdump
+
+# Player builds (APKs)
+/[Bb]uilds/
+
+# Portfolio screenshots and videos
+/Portfolio/
