@@ -11,6 +11,7 @@
 ![Language](https://img.shields.io/badge/bahasa-Melayu-CC0000)
 ![Version](https://img.shields.io/badge/version-0.1-blue)
 ![Status](https://img.shields.io/badge/status-prototype-orange)
+![AI-assisted](https://img.shields.io/badge/AI--assisted-Claude%20Code-D97757)
 
 <img src="docs/gameplay.gif" width="300" alt="Pukat Scam gameplay: Splash, Jeti, Taklimat, Mod Kanta, swiping catches, Hari Selesai">
 
@@ -142,6 +143,15 @@ docs/           README screenshots and GIF
 
 ## Credits
 
-- Designed and built by **[@helmy88](https://github.com/helmy88)**.
+- Created by **[@helmy88](https://github.com/helmy88)**: game concept, rules, visual design (Figma) and project direction.
 - Fonts from Google Fonts: Caveat, Patrick Hand, Permanent Marker and Courier Prime. Their licences are in `Assets/Art/Fonts`.
-- Art and sound effects were made for this project.
+- Art was exported from the project's Figma design. The sound effects are generated placeholders.
+
+## 🤖 AI-assisted development
+
+This project was **not written 100% by hand**. It was built with the help of **[Claude Code](https://claude.com/claude-code)**, an AI coding assistant from Anthropic.
+
+- **@helmy88** came up with the idea, the gameplay rules and the visual design, decided what to build, and reviewed and tested the results.
+- **Claude Code** wrote much of the C# code and the editor tools that generate the scenes, drafted the sample message text and this README, and helped with testing and debugging in the Unity Editor.
+
+Commits made with AI help have a `Co-Authored-By: Claude` line in their message.
